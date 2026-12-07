@@ -1,0 +1,52 @@
+:root {
+  /* Fonts from Figma (Kidi-Life) */
+  --font-primary: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+  --font-secondary: 'Inter', 'Poppins', sans-serif;
+
+  /* Brand & Primary Navy */
+  --color-navy-950: #0c1c36;
+  --color-navy-900: #001f4d;
+  --color-navy-800: #1d3a58;
+
+  /* Teal & Mint */
+  --color-teal-500: #4cbca6;
+  --color-teal-700: #13565f;
+  --color-emerald-500: #10b981;
+  --color-emerald-50: #ecfdf5;
+
+  /* Purple */
+  --color-purple-500: #6d61f2;
+  --color-purple-400: #8b5cf6;
+  --color-purple-950: #2c0061;
+  --color-purple-50: #f3f1fe;
+
+  /* Pink / Coral */
+  --color-pink-500: #e03b65;
+  --color-pink-50: #fdf2f8;
+
+  /* Green */
+  --color-green-600: #00a63e;
+  --color-green-400: #66c381;
+  --color-green-900: #005b1c;
+
+  /* Neutrals */
+  --color-white: #ffffff;
+  --color-bg: #f6f8fb;
+  --color-surface: #ffffff;
+  --color-text-primary: #09090b;
+  --color-text-secondary: #6b7280;
+  --color-text-muted: #71717a;
+  --color-text-subtle: #828282;
+  --color-border: #d9d8e3;
+  --color-border-strong: #b9c0c9;
+
+  /* Radii & Shadows */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 4px 20px rgba(12, 28, 54, 0.05);
+  --shadow-soft: 0 2px 10px rgba(12, 28, 54, 0.04);
+}
+

@@ -1,0 +1,222 @@
+import { useState } from 'react';
+import LoginView from './components/LoginView';
+import Sidebar from './components/Sidebar';
+import Topbar from './components/Topbar';
+import DashboardPage from './pages/DashboardPage';
+import UsersPage from './pages/UsersPage';
+import StudentsPage from './pages/StudentsPage';
+import ModulesPage from './pages/ModulesPage';
+import AnalyticsPage from './pages/AnalyticsPage';
+import RewardsPage from './pages/RewardsPage';
+import SettingsPage from './pages/SettingsPage';
+import {
+  INITIAL_USERS,
+  INITIAL_STUDENTS,
+  INITIAL_MODULES,
+  INITIAL_REWARDS,
+  INITIAL_SUBSCRIPTIONS,
+} from './data/mockData';
+
+export default function App() {
+  const [adminUser, setAdminUser] = useState(null);
+  const [activePage, setActivePage] = useState('dashboard');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [users, setUsers] = useState(INITIAL_USERS);
+  const [students, setStudents] = useState(INITIAL_STUDENTS);
+  const [modules, setModules] = useState(INITIAL_MODULES);
+  const [rewards, setRewards] = useState(INITIAL_REWARDS);
+  const [subscriptions, setSubscriptions] = useState(INITIAL_SUBSCRIPTIONS);
+
+  if (!adminUser) {
+    return <LoginView onLogin={(user) => setAdminUser(user)} />;
+  }
+
+  const handleToggleUserStatus = (id) => {
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === id ? { ...u, status: u.status === 'Verified' ? 'Suspended' : 'Verified' } : u
+      )
+    );
+  };
+
+  const handleAddUser = (newUser) => {
+    setUsers((prev) => [
+      {
+        id: `USR-${100 + prev.length + 1}`,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        childrenCount: newUser.role === 'Educator' ? 5 : 1,
+        plan: newUser.plan,
+        status: 'Verified',
+        joined: new Date().toISOString().slice(0, 10),
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleToggleModule = (id) => {
+    setModules((prev) => prev.map((m) => (m.id === id ? { ...m, enabled: !m.enabled } : m)));
+  };
+
+  const handleAddModule = (newMod) => {
+    setModules((prev) => [
+      {
+        id: `MOD-${prev.length + 1}`,
+        title: newMod.title,
+        category: newMod.category,
+        levels: Number(newMod.levels) || 10,
+        completionRate: 0,
+        enabled: true,
+        accent: newMod.accent || '#4cbca6',
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleToggleReward = (id) => {
+    setRewards((prev) => prev.map((r) => (r.id === id ? { ...r, active: !r.active } : r)));
+  };
+
+  const handleAddReward = (newReward) => {
+    setRewards((prev) => [
+      {
+        id: `REW-${prev.length + 1}`,
+        name: newReward.name,
+        criteria: newReward.criteria,
+        awarded: 0,
+        active: true,
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleAddSubscription = (newSub) => {
+    setSubscriptions((prev) => [
+      ...prev,
+      {
+        id: `SUB-${prev.length + 1}`,
+        plan: newSub.plan,
+        price: newSub.price,
+        maxChildren: Number(newSub.maxChildren) || 1,
+        accessType: newSub.accessType || 'all',
+        includedGames: newSub.accessType === 'selected' ? newSub.includedGames : [],
+        subscribers: 0,
+        status: 'Active',
+      },
+    ]);
+  };
+
+  const handleToggleSubscription = (id) => {
+    setSubscriptions((prev) =>
+      prev.map((s) =>
+        s.id === id ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' } : s
+      )
+    );
+  };
+
+  const handleAddStudent = (newStudent) => {
+    setStudents((prev) => [
+      {
+        id: `STU-${200 + prev.length + 1}`,
+        name: newStudent.name,
+        age: newStudent.age,
+        guardian: newStudent.guardian,
+        educator: newStudent.educator,
+        focusArea: newStudent.focusArea,
+        accessibility: newStudent.accessibility,
+        progress: 0,
+        stars: 0,
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleUpdateAccessibility = (id, accessibility) => {
+    setStudents((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, accessibility } : s))
+    );
+  };
+
+  const renderPage = () => {
+    switch (activePage) {
+      case 'users':
+        return (
+          <UsersPage
+            users={users}
+            searchQuery={searchQuery}
+            onToggleStatus={handleToggleUserStatus}
+            onAddUser={handleAddUser}
+          />
+        );
+      case 'students':
+        return (
+          <StudentsPage
+            students={students}
+            searchQuery={searchQuery}
+            onAddStudent={handleAddStudent}
+            onUpdateAccessibility={handleUpdateAccessibility}
+          />
+        );
+      case 'modules':
+        return (
+          <ModulesPage
+            modules={modules}
+            searchQuery={searchQuery}
+            onToggleModule={handleToggleModule}
+            onAddModule={handleAddModule}
+          />
+        );
+      case 'analytics':
+        return <AnalyticsPage students={students} modules={modules} />;
+      case 'rewards':
+        return (
+          <RewardsPage
+            rewards={rewards}
+            subscriptions={subscriptions}
+            modules={modules}
+            onToggleReward={handleToggleReward}
+            onAddReward={handleAddReward}
+            onAddSubscription={handleAddSubscription}
+            onToggleSubscription={handleToggleSubscription}
+          />
+        );
+      case 'settings':
+        return <SettingsPage />;
+      case 'dashboard':
+      default:
+        return (
+          <DashboardPage
+            users={users}
+            students={students}
+            modules={modules}
+            onNavigate={setActivePage}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="app-shell">
+      <Sidebar
+        activePage={activePage}
+        onNavigate={(page) => {
+          setActivePage(page);
+          setSearchQuery('');
+        }}
+        onLogout={() => setAdminUser(null)}
+      />
+      <div className="main-area">
+        <Topbar
+          activePage={activePage}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          adminUser={adminUser}
+        />
+        <main className="page-content">{renderPage()}</main>
+      </div>
+    </div>
+  );
+}
+
