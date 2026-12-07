@@ -5,6 +5,7 @@ import {
   Gamepad2,
   BarChart3,
   Award,
+  Bell,
   Settings,
   ShieldCheck,
   LogOut,
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   // { id: 'modules', icon: Gamepad2 },
   { id: 'analytics', icon: BarChart3 },
   { id: 'rewards', icon: Award },
+  { id: 'notifications', icon: Bell },
   { id: 'privacy', icon: ShieldCheck },
   { id: 'settings', icon: Settings },
 ];

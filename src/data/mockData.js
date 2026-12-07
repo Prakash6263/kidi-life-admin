@@ -256,6 +256,75 @@ export const INITIAL_FAQS = [
 export const INITIAL_PRIVACY_POLICY =
   'Kidi-Life protects child and family data in compliance with COPPA and GDPR-K. Learning progress, accessibility preferences, and educator reports are encrypted and never shared with third-party advertisers.';
 
+export const INITIAL_NOTIFICATIONS = [
+  {
+    id: 'NTF-101',
+    title: 'Daily Routine Reminder Enabled',
+    message: 'New visual schedule reminders are now active for ASD Level 1 profiles.',
+    audience: 'Parents Only',
+    type: 'Daily Routine',
+    sentAt: '2026-12-07 09:30 AM',
+    status: 'Delivered',
+  },
+  {
+    id: 'NTF-102',
+    title: 'Weekly Educator Progress Reports Ready',
+    message: 'Downloadable PDF & Excel progress summaries for this week are available.',
+    audience: 'Educators Only',
+    type: 'Report Alert',
+    sentAt: '2026-12-06 05:15 PM',
+    status: 'Delivered',
+  },
+  {
+    id: 'NTF-103',
+    title: 'New Emotion Maze Levels Live',
+    message: 'Levels 9–12 are now unlocked for All Games Family and Single Game subscribers.',
+    audience: 'All Users',
+    type: 'App Update',
+    sentAt: '2026-12-05 11:00 AM',
+    status: 'Delivered',
+  },
+];
+
+export const INITIAL_TRANSACTIONS = [
+  {
+    id: 'TXN-301',
+    user: 'Alex Morgan',
+    role: 'Parent',
+    plan: 'All Games Family',
+    amount: '$14.99',
+    date: '2026-12-06',
+    status: 'Paid',
+  },
+  {
+    id: 'TXN-302',
+    user: 'Franklin Brooks',
+    role: 'Educator',
+    plan: 'Educator All-Access',
+    amount: '$39.99',
+    date: '2026-12-05',
+    status: 'Paid',
+  },
+  {
+    id: 'TXN-303',
+    user: 'Priya Nair',
+    role: 'Parent',
+    plan: 'Single Game Pass',
+    amount: '$4.99',
+    date: '2026-12-04',
+    status: 'Paid',
+  },
+  {
+    id: 'TXN-304',
+    user: 'Daniel Kim',
+    role: 'Parent',
+    plan: 'All Games Family',
+    amount: '$14.99',
+    date: '2026-12-01',
+    status: 'Pending',
+  },
+];
+
 export const WEEKLY_ENGAGEMENT = [
   { day: 'Mon', parentSessions: 142, educatorSessions: 98 },
   { day: 'Tue', parentSessions: 168, educatorSessions: 114 },

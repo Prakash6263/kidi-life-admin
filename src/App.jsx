@@ -8,6 +8,7 @@ import StudentsPage from './pages/StudentsPage';
 import ModulesPage from './pages/ModulesPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import RewardsPage from './pages/RewardsPage';
+import NotificationsPage from './pages/NotificationsPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import SettingsPage from './pages/SettingsPage';
 import {
@@ -16,6 +17,8 @@ import {
   INITIAL_MODULES,
   INITIAL_REWARDS,
   INITIAL_SUBSCRIPTIONS,
+  INITIAL_NOTIFICATIONS,
+  INITIAL_TRANSACTIONS,
 } from './data/mockData';
 
 export default function App() {
@@ -29,6 +32,8 @@ export default function App() {
   const [modules, setModules] = useState(INITIAL_MODULES);
   const [rewards, setRewards] = useState(INITIAL_REWARDS);
   const [subscriptions, setSubscriptions] = useState(INITIAL_SUBSCRIPTIONS);
+  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [transactions] = useState(INITIAL_TRANSACTIONS);
 
   if (!adminUser) {
     return <LoginView onLogin={(user) => setAdminUser(user)} />;
@@ -121,6 +126,21 @@ export default function App() {
     );
   };
 
+  const handleSendNotification = (newNotif) => {
+    setNotifications((prev) => [
+      {
+        id: `NTF-${100 + prev.length + 1}`,
+        title: newNotif.title,
+        message: newNotif.message,
+        audience: newNotif.audience,
+        type: newNotif.type,
+        sentAt: new Date().toLocaleString(),
+        status: 'Delivered',
+      },
+      ...prev,
+    ]);
+  };
+
   const handleAddStudent = (newStudent) => {
     setStudents((prev) => [
       {
@@ -180,11 +200,19 @@ export default function App() {
           <RewardsPage
             rewards={rewards}
             subscriptions={subscriptions}
+            transactions={transactions}
             modules={modules}
             onToggleReward={handleToggleReward}
             onAddReward={handleAddReward}
             onAddSubscription={handleAddSubscription}
             onToggleSubscription={handleToggleSubscription}
+          />
+        );
+      case 'notifications':
+        return (
+          <NotificationsPage
+            notifications={notifications}
+            onSendNotification={handleSendNotification}
           />
         );
       case 'privacy':

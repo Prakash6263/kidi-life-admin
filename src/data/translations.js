@@ -11,6 +11,7 @@ export const ADMIN_TRANSLATIONS = {
       modules: 'Games & Modules',
       analytics: 'Analytics & Reports',
       rewards: 'Rewards & Plans',
+      notifications: 'Notifications',
       privacy: 'Privacy Policy',
       settings: 'Settings',
     },
@@ -37,7 +38,11 @@ export const ADMIN_TRANSLATIONS = {
       },
       rewards: {
         title: 'Rewards & Subscriptions',
-        subtitle: 'Manage milestone badges and game-based subscription plans.',
+        subtitle: 'Manage milestone badges, game-based plans, and transactions.',
+      },
+      notifications: {
+        title: 'Push Notifications',
+        subtitle: 'Send announcements and routine alerts to Parents and Educators.',
       },
       privacy: {
         title: 'Privacy Policy',

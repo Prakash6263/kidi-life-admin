@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Award, CreditCard, Plus, Gamepad2 } from 'lucide-react';
+import { Award, CreditCard, Plus, Gamepad2, Receipt } from 'lucide-react';
 import { LANGUAGES } from '../data/mockData';
 import LanguageSelect from '../components/LanguageSelect';
 
 export default function RewardsPage({
   rewards = [],
   subscriptions = [],
+  transactions = [],
   modules = [],
   onToggleReward,
   onAddReward,
@@ -421,6 +422,54 @@ export default function RewardsPage({
                     >
                       <span className="toggle-knob" />
                     </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card-table">
+        <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Receipt size={20} color="#4cbca6" />
+          <div>
+            <h2 style={{ fontSize: 17, fontWeight: 700 }}>Subscription Transactions</h2>
+            <p style={{ fontSize: 12.5, color: 'var(--color-text-secondary)' }}>
+              Recent parent and educator subscription payments.
+            </p>
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Plan</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {transactions.map((tx) => (
+                <tr key={tx.id}>
+                  <td style={{ fontWeight: 600 }}>{tx.id}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{tx.user}</td>
+                  <td>
+                    <span className={`badge ${tx.role === 'Educator' ? 'badge-purple' : 'badge-teal'}`}>
+                      {tx.role}
+                    </span>
+                  </td>
+                  <td>{tx.plan}</td>
+                  <td style={{ fontWeight: 700, color: 'var(--color-navy-950)' }}>{tx.amount}</td>
+                  <td style={{ whiteSpace: 'nowrap', color: 'var(--color-text-secondary)' }}>{tx.date}</td>
+                  <td>
+                    <span className={`badge ${tx.status === 'Paid' ? 'badge-green' : 'badge-pink'}`}>
+                      {tx.status}
+                    </span>
                   </td>
                 </tr>
               ))}
