@@ -8,6 +8,7 @@ import StudentsPage from './pages/StudentsPage';
 import ModulesPage from './pages/ModulesPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import RewardsPage from './pages/RewardsPage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import SettingsPage from './pages/SettingsPage';
 import {
   INITIAL_USERS,
@@ -21,6 +22,7 @@ export default function App() {
   const [adminUser, setAdminUser] = useState(null);
   const [activePage, setActivePage] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
+  const [adminLang, setAdminLang] = useState('en');
 
   const [users, setUsers] = useState(INITIAL_USERS);
   const [students, setStudents] = useState(INITIAL_STUDENTS);
@@ -70,6 +72,7 @@ export default function App() {
         completionRate: 0,
         enabled: true,
         accent: newMod.accent || '#4cbca6',
+        translations: newMod.translations || {},
       },
       ...prev,
     ]);
@@ -87,6 +90,7 @@ export default function App() {
         criteria: newReward.criteria,
         awarded: 0,
         active: true,
+        translations: newReward.translations || {},
       },
       ...prev,
     ]);
@@ -104,6 +108,7 @@ export default function App() {
         includedGames: newSub.accessType === 'selected' ? newSub.includedGames : [],
         subscribers: 0,
         status: 'Active',
+        translations: newSub.translations || {},
       },
     ]);
   };
@@ -182,8 +187,10 @@ export default function App() {
             onToggleSubscription={handleToggleSubscription}
           />
         );
+      case 'privacy':
+        return <PrivacyPolicyPage />; // Dedicated Rich Text Editor page
       case 'settings':
-        return <SettingsPage />;
+        return <SettingsPage modules={modules} />;
       case 'dashboard':
       default:
         return (
@@ -198,9 +205,10 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" dir={adminLang === 'ar' ? 'rtl' : 'ltr'}>
       <Sidebar
         activePage={activePage}
+        adminLang={adminLang}
         onNavigate={(page) => {
           setActivePage(page);
           setSearchQuery('');
@@ -213,6 +221,8 @@ export default function App() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           adminUser={adminUser}
+          adminLang={adminLang}
+          onChangeLang={setAdminLang}
         />
         <main className="page-content">{renderPage()}</main>
       </div>

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Award, CreditCard, Plus, Gamepad2 } from 'lucide-react';
+import { LANGUAGES } from '../data/mockData';
+import LanguageSelect from '../components/LanguageSelect';
 
 export default function RewardsPage({
   rewards = [],
@@ -11,16 +13,20 @@ export default function RewardsPage({
   onToggleSubscription,
 }) {
   const [showSubForm, setShowSubForm] = useState(false);
+  const [subLang, setSubLang] = useState('en');
   const [newSub, setNewSub] = useState({
-    plan: '',
     price: '',
     maxChildren: 1,
     accessType: 'selected',
     includedGames: [],
+    translations: { en: '' },
   });
 
   const [showRewardForm, setShowRewardForm] = useState(false);
-  const [newReward, setNewReward] = useState({ name: '', criteria: '' });
+  const [rewardLang, setRewardLang] = useState('en');
+  const [newReward, setNewReward] = useState({
+    translations: { en: { name: '', criteria: '' } },
+  });
 
   const toggleGameInPlan = (title) => {
     setNewSub((prev) => {
@@ -36,24 +42,37 @@ export default function RewardsPage({
 
   const handleCreateSub = (e) => {
     e.preventDefault();
-    if (!newSub.plan.trim() || !newSub.price.trim()) return;
+    const defaultPlan = newSub.translations.en?.trim() || Object.values(newSub.translations).find((v) => v?.trim()) || '';
+    if (!defaultPlan || !newSub.price.trim()) return;
     if (newSub.accessType === 'selected' && newSub.includedGames.length === 0) return;
-    onAddSubscription(newSub);
+    onAddSubscription({
+      ...newSub,
+      plan: defaultPlan,
+    });
     setNewSub({
-      plan: '',
       price: '',
       maxChildren: 1,
       accessType: 'selected',
       includedGames: [],
+      translations: { en: '' },
     });
+    setSubLang('en');
     setShowSubForm(false);
   };
 
   const handleCreateReward = (e) => {
     e.preventDefault();
-    if (!newReward.name.trim() || !newReward.criteria.trim()) return;
-    onAddReward(newReward);
-    setNewReward({ name: '', criteria: '' });
+    const enData = newReward.translations.en || {};
+    const name = enData.name?.trim() || Object.values(newReward.translations).find((t) => t?.name?.trim())?.name || '';
+    const criteria = enData.criteria?.trim() || Object.values(newReward.translations).find((t) => t?.criteria?.trim())?.criteria || '';
+    if (!name || !criteria) return;
+    onAddReward({
+      name,
+      criteria,
+      translations: newReward.translations,
+    });
+    setNewReward({ translations: { en: { name: '', criteria: '' } } });
+    setRewardLang('en');
     setShowRewardForm(false);
   };
 
@@ -102,6 +121,13 @@ export default function RewardsPage({
               gap: 14,
             }}
           >
+            <LanguageSelect
+              label="Plan Name Language"
+              value={subLang}
+              onChange={setSubLang}
+              isFilled={(id) => Boolean(newSub.translations[id]?.trim())}
+            />
+
             <div
               style={{
                 display: 'grid',
@@ -111,14 +137,19 @@ export default function RewardsPage({
             >
               <div>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-                  Plan Name
+                  Plan Name ({LANGUAGES.find((l) => l.id === subLang)?.subLabel})
                 </label>
                 <input
                   className="input"
-                  required
-                  placeholder="e.g. Emotion Maze Pass"
-                  value={newSub.plan}
-                  onChange={(e) => setNewSub({ ...newSub, plan: e.target.value })}
+                  required={subLang === 'en'}
+                  placeholder={`e.g. Emotion Maze Pass (${subLang})`}
+                  value={newSub.translations[subLang] || ''}
+                  onChange={(e) =>
+                    setNewSub((prev) => ({
+                      ...prev,
+                      translations: { ...prev.translations, [subLang]: e.target.value },
+                    }))
+                  }
                 />
               </div>
               <div>
@@ -286,39 +317,79 @@ export default function RewardsPage({
               padding: 16,
               borderRadius: '14px',
               marginBottom: 18,
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              display: 'flex',
+              flexDirection: 'column',
               gap: 12,
-              alignItems: 'end',
             }}
           >
-            <div>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-                Badge Name
-              </label>
-              <input
-                className="input"
-                required
-                placeholder="e.g. Color Wizard"
-                value={newReward.name}
-                onChange={(e) => setNewReward({ ...newReward, name: e.target.value })}
-              />
+            <LanguageSelect
+              label="Reward Language"
+              value={rewardLang}
+              onChange={setRewardLang}
+              isFilled={(id) => {
+                const entry = newReward.translations[id];
+                return Boolean(entry?.name?.trim() && entry?.criteria?.trim());
+              }}
+            />
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gap: 12,
+                alignItems: 'end',
+              }}
+            >
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+                  Badge Name ({LANGUAGES.find((l) => l.id === rewardLang)?.subLabel})
+                </label>
+                <input
+                  className="input"
+                  required={rewardLang === 'en'}
+                  placeholder={`e.g. Color Wizard (${rewardLang})`}
+                  value={newReward.translations[rewardLang]?.name || ''}
+                  onChange={(e) =>
+                    setNewReward((prev) => ({
+                      ...prev,
+                      translations: {
+                        ...prev.translations,
+                        [rewardLang]: {
+                          ...(prev.translations[rewardLang] || { name: '', criteria: '' }),
+                          name: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+                  Unlock Criteria ({LANGUAGES.find((l) => l.id === rewardLang)?.subLabel})
+                </label>
+                <input
+                  className="input"
+                  required={rewardLang === 'en'}
+                  placeholder={`e.g. Complete 10 levels (${rewardLang})`}
+                  value={newReward.translations[rewardLang]?.criteria || ''}
+                  onChange={(e) =>
+                    setNewReward((prev) => ({
+                      ...prev,
+                      translations: {
+                        ...prev.translations,
+                        [rewardLang]: {
+                          ...(prev.translations[rewardLang] || { name: '', criteria: '' }),
+                          criteria: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                />
+              </div>
+              <button type="submit" className="btn btn-teal">
+                Add Reward
+              </button>
             </div>
-            <div>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-                Unlock Criteria
-              </label>
-              <input
-                className="input"
-                required
-                placeholder="e.g. Complete 10 Shapes & Colors levels"
-                value={newReward.criteria}
-                onChange={(e) => setNewReward({ ...newReward, criteria: e.target.value })}
-              />
-            </div>
-            <button type="submit" className="btn btn-teal">
-              Add Reward
-            </button>
           </form>
         )}
 

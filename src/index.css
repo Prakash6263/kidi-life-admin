@@ -372,6 +372,37 @@ tr:last-child td {
   transform: translateX(20px);
 }
 
+.policy-editor-body h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-navy-950);
+  margin: 20px 0 8px;
+}
+
+.policy-editor-body h3:first-child {
+  margin-top: 0;
+}
+
+.policy-editor-body p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text-primary);
+  margin-bottom: 10px;
+}
+
+.policy-editor-body ul,
+.policy-editor-body ol {
+  padding-left: 22px;
+  margin-bottom: 12px;
+}
+
+.policy-editor-body li {
+  font-size: 13.8px;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
+
 @media (max-width: 900px) {
   .sidebar {
     width: 76px;

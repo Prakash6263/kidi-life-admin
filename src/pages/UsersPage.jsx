@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { UserPlus, CheckCircle2, Clock, Ban } from 'lucide-react';
+import { UserPlus, CheckCircle2, Clock, Ban, Globe } from 'lucide-react';
+import { LANGUAGES } from '../data/mockData';
 
 export default function UsersPage({ users, searchQuery, onToggleStatus, onAddUser }) {
   const [roleFilter, setRoleFilter] = useState('All');
   const [showAddForm, setShowAddForm] = useState(false);
-  const [newUser, setNewUser] = useState({ name: '', email: '', role: 'Parent', plan: 'Starter' });
+  const [newUser, setNewUser] = useState({ name: '', email: '', role: 'Parent', plan: 'Starter', language: 'en' });
 
   const filtered = users.filter((u) => {
     const matchesRole = roleFilter === 'All' || u.role === roleFilter;
@@ -128,6 +129,23 @@ export default function UsersPage({ users, searchQuery, onToggleStatus, onAddUse
               <option value="Starter">Starter</option>
               <option value="Premium Family">Premium Family</option>
               <option value="Educator Pro">Educator Pro</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+              <Globe size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+              APK Language
+            </label>
+            <select
+              className="input"
+              value={newUser.language}
+              onChange={(e) => setNewUser({ ...newUser, language: e.target.value })}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label} ({l.subLabel})
+                </option>
+              ))}
             </select>
           </div>
           <button type="submit" className="btn btn-primary">

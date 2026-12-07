@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Star, UserPlus } from 'lucide-react';
+import { LANGUAGES } from '../data/mockData';
+import LanguageSelect from '../components/LanguageSelect';
 
 const ACCESSIBILITY_PRESETS = [
   'Subtitles On • Low Motion',
@@ -15,13 +17,13 @@ export default function StudentsPage({
   onUpdateAccessibility,
 }) {
   const [showForm, setShowForm] = useState(false);
+  const [childLang, setChildLang] = useState('en');
   const [newStudent, setNewStudent] = useState({
-    name: '',
     age: 6,
     guardian: '',
     educator: 'Franklin Brooks',
-    focusArea: 'ASD Level 1',
     accessibility: ACCESSIBILITY_PRESETS[0],
+    translations: { en: { name: '', focusArea: 'ASD Level 1' } },
   });
 
   const q = searchQuery.trim().toLowerCase();
@@ -36,16 +38,27 @@ export default function StudentsPage({
 
   const handleCreate = (e) => {
     e.preventDefault();
-    if (!newStudent.name.trim() || !newStudent.guardian.trim()) return;
-    onAddStudent(newStudent);
+    const enData = newStudent.translations.en || {};
+    const name = enData.name?.trim() || Object.values(newStudent.translations).find((t) => t?.name?.trim())?.name || '';
+    const focusArea = enData.focusArea?.trim() || 'ASD Level 1';
+    if (!name || !newStudent.guardian.trim()) return;
+    onAddStudent({
+      name,
+      age: newStudent.age,
+      guardian: newStudent.guardian,
+      educator: newStudent.educator,
+      focusArea,
+      accessibility: newStudent.accessibility,
+      translations: newStudent.translations,
+    });
     setNewStudent({
-      name: '',
       age: 6,
       guardian: '',
       educator: 'Franklin Brooks',
-      focusArea: 'ASD Level 1',
       accessibility: ACCESSIBILITY_PRESETS[0],
+      translations: { en: { name: '', focusArea: 'ASD Level 1' } },
     });
+    setChildLang('en');
     setShowForm(false);
   };
 
@@ -68,73 +81,107 @@ export default function StudentsPage({
       </div>
 
       {showForm && (
-        <form
-          onSubmit={handleCreate}
-          className="card"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 12,
-            alignItems: 'end',
-          }}
-        >
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Child Name</label>
-            <input
-              className="input"
-              required
-              value={newStudent.name}
-              onChange={(e) => setNewStudent({ ...newStudent, name: e.target.value })}
-              placeholder="e.g. Noah Patel"
-            />
+        <form onSubmit={handleCreate} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <LanguageSelect
+            label="Profile Language"
+            value={childLang}
+            onChange={setChildLang}
+            isFilled={(id) => Boolean(newStudent.translations[id]?.name?.trim())}
+          />
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: 12,
+              alignItems: 'end',
+            }}
+          >
+            <div>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+                Child Name ({LANGUAGES.find((l) => l.id === childLang)?.subLabel})
+              </label>
+              <input
+                className="input"
+                required={childLang === 'en'}
+                value={newStudent.translations[childLang]?.name || ''}
+                onChange={(e) =>
+                  setNewStudent((prev) => ({
+                    ...prev,
+                    translations: {
+                      ...prev.translations,
+                      [childLang]: {
+                        ...(prev.translations[childLang] || { name: '', focusArea: '' }),
+                        name: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder={`e.g. Noah Patel (${childLang})`}
+              />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Age</label>
+              <input
+                className="input"
+                type="number"
+                min={3}
+                max={16}
+                required
+                value={newStudent.age}
+                onChange={(e) => setNewStudent({ ...newStudent, age: Number(e.target.value) })}
+              />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Parent / Guardian</label>
+              <input
+                className="input"
+                required
+                value={newStudent.guardian}
+                onChange={(e) => setNewStudent({ ...newStudent, guardian: e.target.value })}
+                placeholder="e.g. Priya Patel"
+              />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+                Focus Area ({LANGUAGES.find((l) => l.id === childLang)?.subLabel})
+              </label>
+              <input
+                className="input"
+                value={newStudent.translations[childLang]?.focusArea || ''}
+                onChange={(e) =>
+                  setNewStudent((prev) => ({
+                    ...prev,
+                    translations: {
+                      ...prev.translations,
+                      [childLang]: {
+                        ...(prev.translations[childLang] || { name: '', focusArea: '' }),
+                        focusArea: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder={`Focus Area (${childLang})`}
+              />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Accessibility</label>
+              <select
+                className="input"
+                value={newStudent.accessibility}
+                onChange={(e) => setNewStudent({ ...newStudent, accessibility: e.target.value })}
+              >
+                {ACCESSIBILITY_PRESETS.map((preset) => (
+                  <option key={preset} value={preset}>
+                    {preset}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button type="submit" className="btn btn-primary">
+              Save Child
+            </button>
           </div>
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Age</label>
-            <input
-              className="input"
-              type="number"
-              min={3}
-              max={16}
-              required
-              value={newStudent.age}
-              onChange={(e) => setNewStudent({ ...newStudent, age: Number(e.target.value) })}
-            />
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Parent / Guardian</label>
-            <input
-              className="input"
-              required
-              value={newStudent.guardian}
-              onChange={(e) => setNewStudent({ ...newStudent, guardian: e.target.value })}
-              placeholder="e.g. Priya Patel"
-            />
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Focus Area</label>
-            <input
-              className="input"
-              value={newStudent.focusArea}
-              onChange={(e) => setNewStudent({ ...newStudent, focusArea: e.target.value })}
-            />
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Accessibility</label>
-            <select
-              className="input"
-              value={newStudent.accessibility}
-              onChange={(e) => setNewStudent({ ...newStudent, accessibility: e.target.value })}
-            >
-              {ACCESSIBILITY_PRESETS.map((preset) => (
-                <option key={preset} value={preset}>
-                  {preset}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button type="submit" className="btn btn-primary">
-            Save Child
-          </button>
         </form>
       )}
 

@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Lock, Mail, ArrowRight, Sparkles } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, Check, ArrowLeft } from 'lucide-react';
 
 export default function LoginView({ onLogin }) {
   const [mode, setMode] = useState('login'); // 'login' | 'reset'
   const [email, setEmail] = useState('admin@kidilife.app');
   const [password, setPassword] = useState('kidilife2026');
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [resetSent, setResetSent] = useState(false);
 
   const handleSubmit = (e) => {
@@ -23,7 +25,7 @@ export default function LoginView({ onLogin }) {
     <div
       style={{
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #0c1c36 0%, #001f4d 55%, #1d3a58 100%)',
+        background: '#f6f8fc',
         display: 'grid',
         placeItems: 'center',
         padding: '24px',
@@ -31,184 +33,368 @@ export default function LoginView({ onLogin }) {
         overflow: 'hidden',
       }}
     >
-      {/* Decorative Figma-inspired ambient blobs */}
+      {/* Figma-inspired soft pastel corner glows */}
+      <div
+        style={{
+          position: 'absolute',
+          width: 360,
+          height: 360,
+          borderRadius: '50%',
+          background: 'rgba(76, 188, 166, 0.22)',
+          filter: 'blur(90px)',
+          top: -110,
+          right: -90,
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          width: 320,
+          height: 320,
+          borderRadius: '50%',
+          background: 'rgba(109, 97, 242, 0.18)',
+          filter: 'blur(90px)',
+          top: '35%',
+          left: -120,
+          pointerEvents: 'none',
+        }}
+      />
       <div
         style={{
           position: 'absolute',
           width: 340,
           height: 340,
           borderRadius: '50%',
-          background: 'rgba(76, 188, 166, 0.16)',
-          filter: 'blur(60px)',
-          top: -80,
-          right: -60,
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          width: 300,
-          height: 300,
-          borderRadius: '50%',
-          background: 'rgba(109, 97, 242, 0.18)',
-          filter: 'blur(60px)',
-          bottom: -80,
-          left: -60,
+          background: 'rgba(224, 59, 101, 0.14)',
+          filter: 'blur(90px)',
+          bottom: -110,
+          right: '15%',
           pointerEvents: 'none',
         }}
       />
 
       <div
-        className="card"
         style={{
           width: '100%',
-          maxWidth: 440,
-          padding: '36px 32px',
-          borderRadius: '24px',
+          maxWidth: 430,
+          background: '#ffffff',
+          borderRadius: '32px',
+          padding: '40px 32px',
+          boxShadow: '0 20px 50px rgba(12, 28, 54, 0.08)',
+          border: '1px solid rgba(217, 216, 227, 0.6)',
           position: 'relative',
           zIndex: 1,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-          <img src="/logo.png" alt="Kidi-Life Logo" className="brand-logo" />
+        {/* Brand Header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 28 }}>
+          <img
+            src="/logo.png"
+            alt="Kidi-Life Logo"
+            style={{
+              width: 52,
+              height: 52,
+              objectFit: 'contain',
+              borderRadius: '14px',
+              background: '#ffffff',
+              boxShadow: '0 4px 15px rgba(0, 0, 0, 0.06)',
+              padding: 4,
+            }}
+          />
           <div>
-            <h1
+            <div
               style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: 22,
+                fontSize: 20,
                 fontWeight: 800,
-                color: 'var(--color-navy-950)',
+                color: '#0c1c36',
+                lineHeight: 1.2,
               }}
             >
-              Kidi-Life Admin
-            </h1>
-            <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
-              ASD &amp; NDD Learning Management Portal
-            </p>
+              Kidi-Life
+            </div>
+            <div style={{ fontSize: 12.5, color: '#6b7280', fontWeight: 500 }}>
+              Admin Management Console
+            </div>
           </div>
         </div>
 
-        <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 6 }}>
-          {mode === 'login' ? 'Welcome back!' : 'Password Reset'}
-        </h2>
-        <p style={{ fontSize: 13.5, color: 'var(--color-text-secondary)', marginBottom: 22 }}>
-          {mode === 'login'
-            ? 'Sign in to manage parents, educators, students, and learning modules.'
-            : 'Enter your admin email to receive a password reset link.'}
-        </p>
+        {mode === 'reset' && (
+          <div style={{ marginBottom: 24 }}>
+            <h1
+              style={{
+                fontFamily: 'var(--font-primary)',
+                fontSize: 24,
+                fontWeight: 700,
+                color: '#000000',
+                marginBottom: 6,
+              }}
+            >
+              Password Reset
+            </h1>
+            <p style={{ fontSize: 14, color: '#6b7280', fontWeight: 400 }}>
+              Enter your admin email to receive a reset link.
+            </p>
+          </div>
+        )}
 
-        {resetSent && mode === 'reset' ? (
+        {resetSent && mode === 'reset' && (
           <div
             style={{
-              background: 'var(--color-emerald-50)',
+              background: '#ecfdf5',
               border: '1px solid #a7f3d0',
-              color: 'var(--color-teal-700)',
-              padding: '14px 16px',
-              borderRadius: '12px',
-              fontSize: 13.5,
+              color: '#13565f',
+              padding: '12px 14px',
+              borderRadius: '15px',
+              fontSize: 13,
               marginBottom: 18,
             }}
           >
             Reset instructions sent to <strong>{email}</strong>.
           </div>
-        ) : null}
+        )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {/* Email Field - Figma Elevated Style */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
-              Email Address
+            <label
+              style={{
+                display: 'block',
+                fontSize: 14,
+                fontWeight: 600,
+                color: '#000000',
+                marginBottom: 8,
+                paddingLeft: 4,
+              }}
+            >
+              Email
             </label>
-            <div style={{ position: 'relative' }}>
+            <div
+              style={{
+                position: 'relative',
+                background: '#ffffff',
+                borderRadius: '15px',
+                boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)',
+                border: '1px solid #eef1f6',
+              }}
+            >
               <Mail
-                size={16}
+                size={18}
+                color="#ada4a5"
                 style={{
                   position: 'absolute',
-                  left: 12,
+                  left: 18,
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: 'var(--color-text-muted)',
                 }}
               />
               <input
-                className="input"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                style={{ paddingLeft: 38 }}
-                placeholder="admin@kidilife.app"
+                placeholder="example@gmail.com"
+                style={{
+                  width: '100%',
+                  border: 'none',
+                  outline: 'none',
+                  background: 'transparent',
+                  padding: '16px 16px 16px 46px',
+                  fontSize: 14,
+                  color: '#09090b',
+                  borderRadius: '15px',
+                }}
               />
             </div>
           </div>
 
+          {/* Password Field - Figma Elevated Style with Eye Toggle */}
           {mode === 'login' && (
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  color: '#000000',
+                  marginBottom: 8,
+                  paddingLeft: 4,
+                }}
+              >
                 Password
               </label>
-              <div style={{ position: 'relative' }}>
+              <div
+                style={{
+                  position: 'relative',
+                  background: '#ffffff',
+                  borderRadius: '15px',
+                  boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)',
+                  border: '1px solid #eef1f6',
+                }}
+              >
                 <Lock
-                  size={16}
+                  size={18}
+                  color="#ada4a5"
                   style={{
                     position: 'absolute',
-                    left: 12,
+                    left: 18,
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    color: 'var(--color-text-muted)',
                   }}
                 />
                 <input
-                  className="input"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  style={{ paddingLeft: 38 }}
-                  placeholder="••••••••"
+                  placeholder="********"
+                  style={{
+                    width: '100%',
+                    border: 'none',
+                    outline: 'none',
+                    background: 'transparent',
+                    padding: '16px 46px 16px 46px',
+                    fontSize: 14,
+                    color: '#09090b',
+                    borderRadius: '15px',
+                  }}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: 14,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: '#ada4a5',
+                    display: 'grid',
+                    placeItems: 'center',
+                    padding: 4,
+                  }}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
             </div>
           )}
 
-          <button type="submit" className="btn btn-teal" style={{ width: '100%', padding: '12px' }}>
-            <span>{mode === 'login' ? 'Sign In to Admin Panel' : 'Send Reset Link'}</span>
-            <ArrowRight size={16} />
-          </button>
-        </form>
+          {/* Forgot password? (#E03B65) & Remember me */}
+          {mode === 'login' && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '0 4px',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('reset');
+                  setResetSent(false);
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#e03b65',
+                  fontSize: 12.5,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                Forgot password?
+              </button>
 
-        <div
-          style={{
-            marginTop: 18,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: 13,
-          }}
-        >
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 7,
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: '#000000',
+                }}
+              >
+                <span>Remember me</span>
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={rememberMe}
+                  onClick={() => setRememberMe(!rememberMe)}
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: '50%',
+                    border: '2px solid #e03b65',
+                    background: rememberMe ? '#e03b65' : '#ffffff',
+                    display: 'grid',
+                    placeItems: 'center',
+                    cursor: 'pointer',
+                    padding: 0,
+                  }}
+                >
+                  {rememberMe && <Check size={12} color="#ffffff" strokeWidth={3} />}
+                </button>
+              </label>
+            </div>
+          )}
+
+          {/* Primary Figma Button (#000000, rounded 20px, height 56px) */}
           <button
-            type="button"
-            onClick={() => {
-              setMode(mode === 'login' ? 'reset' : 'login');
-              setResetSent(false);
-            }}
+            type="submit"
             style={{
-              background: 'none',
+              marginTop: 8,
+              height: 56,
+              width: '100%',
+              background: '#000000',
+              color: '#ffffff',
               border: 'none',
-              color: 'var(--color-purple-500)',
+              borderRadius: '20px',
+              fontSize: 16,
               fontWeight: 600,
               cursor: 'pointer',
+              boxShadow: '0 6px 18px rgba(0, 0, 0, 0.14)',
+              transition: 'transform 0.12s ease, opacity 0.15s ease',
             }}
           >
-            {mode === 'login' ? 'Forgot Password?' : 'Back to Login'}
+            {mode === 'login' ? 'Login' : 'Send Reset Link'}
           </button>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--color-text-muted)' }}>
-            <Sparkles size={14} color="#4cbca6" />
-            Smart AI Learning
-          </span>
-        </div>
+
+          {mode === 'reset' && (
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setResetSent(false);
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#6b7280',
+                fontSize: 13.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                marginTop: 4,
+              }}
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Login</span>
+            </button>
+          )}
+        </form>
       </div>
     </div>
   );
 }
-

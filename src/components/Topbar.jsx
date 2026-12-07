@@ -1,17 +1,15 @@
 import { Bell, Search } from 'lucide-react';
+import { getAdminText } from '../data/translations';
 
-const PAGE_TITLES = {
-  dashboard: { title: 'Dashboard Overview', subtitle: 'Welcome back! Monitor Kidi-Life activity across Parents, Educators, and Children.' },
-  users: { title: 'Parents & Educators', subtitle: 'Manage user accounts, verification status, and role assignments.' },
-  students: { title: 'Children & Students', subtitle: 'Track child profiles, accessibility presets, and learning progress.' },
-  modules: { title: 'Games & Learning Modules', subtitle: 'Configure levels and toggle game availability across the APK.' },
-  analytics: { title: 'Analytics & Reports', subtitle: 'Weekly engagement trends and exportable progress reports.' },
-  rewards: { title: 'Rewards & Subscriptions', subtitle: 'Manage milestone badges and family/educator subscription plans.' },
-  settings: { title: 'Platform Settings', subtitle: 'App language, subtitles, notifications, FAQs, and privacy policy.' },
-};
-
-export default function Topbar({ activePage, searchQuery, onSearchChange, adminUser }) {
-  const meta = PAGE_TITLES[activePage] || PAGE_TITLES.dashboard;
+export default function Topbar({
+  activePage,
+  searchQuery,
+  onSearchChange,
+  adminUser,
+  adminLang = 'en',
+}) {
+  const t = getAdminText(adminLang);
+  const meta = t.pages[activePage] || t.pages.dashboard;
 
   return (
     <header className="topbar">
@@ -22,8 +20,9 @@ export default function Topbar({ activePage, searchQuery, onSearchChange, adminU
         <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>{meta.subtitle}</p>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <div style={{ position: 'relative', width: 240 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+
+        <div style={{ position: 'relative', width: 210 }}>
           <Search
             size={15}
             style={{
@@ -39,7 +38,7 @@ export default function Topbar({ activePage, searchQuery, onSearchChange, adminU
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Quick search..."
+            placeholder={t.quickSearch}
             style={{ paddingLeft: 36, paddingTop: 8, paddingBottom: 8 }}
           />
         </div>
@@ -90,11 +89,10 @@ export default function Topbar({ activePage, searchQuery, onSearchChange, adminU
           </div>
           <div style={{ lineHeight: 1.25 }}>
             <div style={{ fontSize: 13, fontWeight: 600 }}>{adminUser?.name || 'Admin User'}</div>
-            <div style={{ fontSize: 11.5, color: 'var(--color-text-muted)' }}>Super Admin</div>
+            <div style={{ fontSize: 11.5, color: 'var(--color-text-muted)' }}>{t.superAdmin}</div>
           </div>
         </div>
       </div>
     </header>
   );
 }
-
