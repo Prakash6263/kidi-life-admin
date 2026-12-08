@@ -261,9 +261,9 @@ export default function App() {
           />
         );
       case 'privacy':
-        return <PrivacyPolicyPage />; // Dedicated Rich Text Editor page
+        return <PrivacyPolicyPage token={authToken} />;
       case 'settings':
-        return <SettingsPage modules={modules} />;
+        return <SettingsPage modules={modules} token={authToken} />;
       case 'dashboard':
       default:
         return (

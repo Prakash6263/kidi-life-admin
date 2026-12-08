@@ -171,9 +171,9 @@ export default function AdminProfileModal({ token, adminUser, onUpdated, onClose
             <input
               className="input"
               type="email"
-              required
+              readOnly
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              style={{ background: '#f8fafc', color: 'var(--color-text-secondary)', cursor: 'not-allowed' }}
             />
           </div>
 
@@ -190,3 +190,4 @@ export default function AdminProfileModal({ token, adminUser, onUpdated, onClose
     </div>
   );
 }
+

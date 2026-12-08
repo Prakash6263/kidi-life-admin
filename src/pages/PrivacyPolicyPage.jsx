@@ -1,8 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   ShieldCheck,
   Globe,
-  Mail,
   Check,
   Bold,
   Italic,
@@ -14,9 +13,18 @@ import {
   Redo2,
   Eye,
   Edit3,
+  Trash2,
+  FileText,
+  RefreshCw,
 } from 'lucide-react';
 import { PRIVACY_POLICY_CONTENT } from '../data/privacyPolicyData';
 import { LANGUAGES } from '../data/mockData';
+import {
+  getPrivacyPolicy,
+  createPrivacyPolicyTranslation,
+  updatePrivacyPolicyTranslation,
+  deletePrivacyPolicyTranslation,
+} from '../api/adminContent';
 
 function sectionsToHtml(policy) {
   return policy.sections
@@ -32,53 +40,174 @@ function sectionsToHtml(policy) {
     .join('');
 }
 
-export default function PrivacyPolicyPage() {
+export default function PrivacyPolicyPage({ token }) {
   const [lang, setLang] = useState('en');
-  const [htmlMap, setHtmlMap] = useState(() => {
-    const map = {
-      en: sectionsToHtml(PRIVACY_POLICY_CONTENT.en),
-      fr: sectionsToHtml(PRIVACY_POLICY_CONTENT.fr),
-    };
-    LANGUAGES.forEach((l) => {
-      if (!map[l.id]) {
-        map[l.id] = `<h3>PRIVACY POLICY — KIDILIFE (${l.label} / ${l.subLabel})</h3><p>Enter or paste the ${l.subLabel} (${l.label}) Privacy Policy content here...</p>`;
-      }
-    });
-    return map;
-  });
+  const [serverMap, setServerMap] = useState({});
+  const [draftMap, setDraftMap] = useState({});
   const [previewMode, setPreviewMode] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [statusMsg, setStatusMsg] = useState('');
   const editorRef = useRef(null);
 
-  const currentMeta = PRIVACY_POLICY_CONTENT[lang] || PRIVACY_POLICY_CONTENT.en;
+  const loadPolicy = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getPrivacyPolicy(token);
+      const map = {};
+      (data?.translations || []).forEach((item) => {
+        map[item.language] = {
+          id: item.id,
+          title: item.title || '',
+          content: item.content || '',
+        };
+      });
+      setServerMap(map);
+      setDraftMap((prev) => {
+        const next = { ...prev };
+        Object.keys(map).forEach((k) => {
+          next[k] = { title: map[k].title, content: map[k].content };
+        });
+        return next;
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    loadPolicy();
+  }, [loadPolicy]);
+
+  const currentDraft = draftMap[lang] || {
+    title: serverMap[lang]?.title || PRIVACY_POLICY_CONTENT[lang]?.title || `PRIVACY POLICY — KIDILIFE (${lang.toUpperCase()})`,
+    content: serverMap[lang]?.content || '',
+  };
 
   useEffect(() => {
     if (editorRef.current && !previewMode) {
-      editorRef.current.innerHTML = htmlMap[lang];
+      if (editorRef.current.innerHTML !== currentDraft.content) {
+        editorRef.current.innerHTML = currentDraft.content || '';
+      }
     }
-  }, [lang, previewMode]);
+  }, [lang, previewMode, serverMap]);
+
+  const isSavedOnServer = Boolean(serverMap[lang]);
+
+  const setDraftField = (field, value) => {
+    setDraftMap((prev) => ({
+      ...prev,
+      [lang]: {
+        ...currentDraft,
+        [field]: value,
+      },
+    }));
+  };
 
   const execCmd = (command, value = null) => {
     if (previewMode) return;
     editorRef.current?.focus();
     document.execCommand(command, false, value);
     if (editorRef.current) {
-      setHtmlMap((prev) => ({ ...prev, [lang]: editorRef.current.innerHTML }));
+      setDraftField('content', editorRef.current.innerHTML);
     }
   };
 
   const handleInput = () => {
     if (editorRef.current) {
-      setHtmlMap((prev) => ({ ...prev, [lang]: editorRef.current.innerHTML }));
+      setDraftField('content', editorRef.current.innerHTML);
     }
   };
 
-  const handleSave = () => {
+  const handleLoadTemplate = () => {
+    const template = PRIVACY_POLICY_CONTENT[lang];
+    const langObj = LANGUAGES.find((l) => l.id === lang);
+    const title = template
+      ? template.title
+      : `PRIVACY POLICY — KIDILIFE (${langObj?.label || lang})`;
+    const content = template
+      ? sectionsToHtml(template)
+      : `<h3>PRIVACY POLICY — KIDILIFE (${langObj?.label || lang})</h3><p>Enter ${langObj?.subLabel || lang} privacy policy content here.</p>`;
+
+    setDraftMap((prev) => ({
+      ...prev,
+      [lang]: { title, content },
+    }));
     if (editorRef.current && !previewMode) {
-      setHtmlMap((prev) => ({ ...prev, [lang]: editorRef.current.innerHTML }));
+      editorRef.current.innerHTML = content;
     }
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+  };
+
+  const handleSave = async () => {
+    const contentHtml =
+      editorRef.current && !previewMode ? editorRef.current.innerHTML : currentDraft.content;
+    const title = currentDraft.title?.trim();
+    if (!title || !contentHtml?.trim()) {
+      setError('Title and content are required.');
+      return;
+    }
+
+    setSaving(true);
+    setError('');
+    setStatusMsg('');
+    try {
+      if (isSavedOnServer) {
+        const updated = await updatePrivacyPolicyTranslation(token, lang, {
+          title,
+          content: contentHtml,
+        });
+        setServerMap((prev) => ({
+          ...prev,
+          [lang]: { id: updated.id, title: updated.title, content: updated.content },
+        }));
+        setStatusMsg(`Updated ${lang.toUpperCase()} privacy policy translation.`);
+      } else {
+        await createPrivacyPolicyTranslation(token, {
+          language: lang,
+          title,
+          content: contentHtml,
+        });
+        await loadPolicy();
+        setStatusMsg(`Created ${lang.toUpperCase()} privacy policy translation.`);
+      }
+      setTimeout(() => setStatusMsg(''), 3000);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!isSavedOnServer) return;
+    setSaving(true);
+    setError('');
+    setStatusMsg('');
+    try {
+      await deletePrivacyPolicyTranslation(token, lang);
+      setServerMap((prev) => {
+        const next = { ...prev };
+        delete next[lang];
+        return next;
+      });
+      setDraftMap((prev) => {
+        const next = { ...prev };
+        delete next[lang];
+        return next;
+      });
+      if (editorRef.current) editorRef.current.innerHTML = '';
+      setStatusMsg(`Deleted ${lang.toUpperCase()} privacy policy translation.`);
+      setTimeout(() => setStatusMsg(''), 3000);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -109,24 +238,17 @@ export default function PrivacyPolicyPage() {
             <ShieldCheck size={22} />
           </div>
           <div>
-            <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-navy-950)' }}>
-              {currentMeta.title}
-            </h2>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 14,
-                fontSize: 12.5,
-                color: 'var(--color-text-secondary)',
-                marginTop: 2,
-              }}
-            >
-              <span>{currentMeta.lastUpdated}</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <Mail size={13} /> {currentMeta.contactEmail}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-navy-950)' }}>
+                Privacy Policy Editor
+              </h2>
+              <span className={`badge ${isSavedOnServer ? 'badge-green' : 'badge-neutral'}`}>
+                {isSavedOnServer ? 'Saved on Server' : 'Not Created Yet'}
               </span>
             </div>
+            <p style={{ fontSize: 12.5, color: 'var(--color-text-secondary)', marginTop: 2 }}>
+              {Object.keys(serverMap).length} / {LANGUAGES.length} translations stored in backend
+            </p>
           </div>
         </div>
 
@@ -135,17 +257,27 @@ export default function PrivacyPolicyPage() {
             <Globe size={15} color="#6b7280" />
             <select
               className="input"
-              style={{ width: 190, padding: '7px 10px', fontSize: 13 }}
+              style={{ width: 210, padding: '7px 10px', fontSize: 13 }}
               value={lang}
               onChange={(e) => setLang(e.target.value)}
             >
               {LANGUAGES.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.label} ({l.subLabel})
+                  {l.label} ({l.subLabel}){serverMap[l.id] ? ' ✓' : ''}
                 </option>
               ))}
             </select>
           </div>
+
+          <button type="button" className="btn btn-outline" onClick={loadPolicy} disabled={loading}>
+            <RefreshCw size={14} />
+            <span>Refresh</span>
+          </button>
+
+          <button type="button" className="btn btn-outline" onClick={handleLoadTemplate}>
+            <FileText size={14} />
+            <span>Load Template</span>
+          </button>
 
           <button
             type="button"
@@ -153,17 +285,46 @@ export default function PrivacyPolicyPage() {
             onClick={() => setPreviewMode(!previewMode)}
           >
             {previewMode ? <Edit3 size={15} /> : <Eye size={15} />}
-            <span>{previewMode ? 'Back to Editor' : 'Preview'}</span>
+            <span>{previewMode ? 'Editor' : 'Preview'}</span>
           </button>
 
-          <button type="button" className="btn btn-teal" onClick={handleSave}>
+          {isSavedOnServer && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ color: '#e03b65', borderColor: '#fbcfe8' }}
+              onClick={handleDelete}
+              disabled={saving}
+            >
+              <Trash2 size={15} />
+              <span>Delete</span>
+            </button>
+          )}
+
+          <button type="button" className="btn btn-teal" onClick={handleSave} disabled={saving}>
             <Check size={15} />
-            <span>Save Policy</span>
+            <span>{saving ? 'Saving...' : isSavedOnServer ? 'Update Policy' : 'Create Policy'}</span>
           </button>
         </div>
       </div>
 
-      {saved && (
+      {error && (
+        <div
+          style={{
+            background: '#fdf2f8',
+            border: '1px solid #fbcfe8',
+            color: '#e03b65',
+            padding: '10px 16px',
+            borderRadius: '12px',
+            fontSize: 13.5,
+            fontWeight: 500,
+          }}
+        >
+          {error}
+        </div>
+      )}
+
+      {statusMsg && (
         <div
           style={{
             background: '#ecfdf5',
@@ -175,9 +336,22 @@ export default function PrivacyPolicyPage() {
             fontWeight: 600,
           }}
         >
-          Privacy Policy ({lang.toUpperCase()}) saved successfully.
+          {statusMsg}
         </div>
       )}
+
+      {/* Title Input */}
+      <div className="card" style={{ padding: '16px 20px' }}>
+        <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
+          Policy Title ({LANGUAGES.find((l) => l.id === lang)?.subLabel})
+        </label>
+        <input
+          className="input"
+          value={currentDraft.title}
+          onChange={(e) => setDraftField('title', e.target.value)}
+          placeholder="PRIVACY POLICY — KIDILIFE"
+        />
+      </div>
 
       {/* Rich Text Editor Card */}
       <div className="card-table" style={{ background: '#ffffff' }}>
@@ -193,92 +367,50 @@ export default function PrivacyPolicyPage() {
               borderBottom: '1px solid var(--color-border)',
             }}
           >
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ padding: '6px 10px' }}
-              onClick={() => execCmd('bold')}
-              title="Bold"
-            >
+            <button type="button" className="btn btn-outline" style={{ padding: '6px 10px' }} onClick={() => execCmd('bold')} title="Bold">
               <Bold size={15} />
             </button>
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ padding: '6px 10px' }}
-              onClick={() => execCmd('italic')}
-              title="Italic"
-            >
+            <button type="button" className="btn btn-outline" style={{ padding: '6px 10px' }} onClick={() => execCmd('italic')} title="Italic">
               <Italic size={15} />
             </button>
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ padding: '6px 10px' }}
-              onClick={() => execCmd('underline')}
-              title="Underline"
-            >
+            <button type="button" className="btn btn-outline" style={{ padding: '6px 10px' }} onClick={() => execCmd('underline')} title="Underline">
               <Underline size={15} />
             </button>
 
             <div style={{ width: 1, height: 22, background: 'var(--color-border)', margin: '0 4px' }} />
 
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ padding: '6px 10px' }}
-              onClick={() => execCmd('formatBlock', 'h3')}
-              title="Section Heading"
-            >
+            <button type="button" className="btn btn-outline" style={{ padding: '6px 10px' }} onClick={() => execCmd('formatBlock', 'h3')} title="Section Heading">
               <Heading2 size={15} />
             </button>
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ padding: '6px 10px' }}
-              onClick={() => execCmd('insertUnorderedList')}
-              title="Bullet List"
-            >
+            <button type="button" className="btn btn-outline" style={{ padding: '6px 10px' }} onClick={() => execCmd('insertUnorderedList')} title="Bullet List">
               <List size={15} />
             </button>
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ padding: '6px 10px' }}
-              onClick={() => execCmd('insertOrderedList')}
-              title="Numbered List"
-            >
+            <button type="button" className="btn btn-outline" style={{ padding: '6px 10px' }} onClick={() => execCmd('insertOrderedList')} title="Numbered List">
               <ListOrdered size={15} />
             </button>
 
             <div style={{ width: 1, height: 22, background: 'var(--color-border)', margin: '0 4px' }} />
 
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ padding: '6px 10px' }}
-              onClick={() => execCmd('undo')}
-              title="Undo"
-            >
+            <button type="button" className="btn btn-outline" style={{ padding: '6px 10px' }} onClick={() => execCmd('undo')} title="Undo">
               <Undo2 size={15} />
             </button>
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ padding: '6px 10px' }}
-              onClick={() => execCmd('redo')}
-              title="Redo"
-            >
+            <button type="button" className="btn btn-outline" style={{ padding: '6px 10px' }} onClick={() => execCmd('redo')} title="Redo">
               <Redo2 size={15} />
             </button>
           </div>
         )}
 
-        {previewMode ? (
+        {loading ? (
+          <div style={{ padding: '36px 28px', color: 'var(--color-text-secondary)', fontSize: 14 }}>
+            Loading privacy policy from server...
+          </div>
+        ) : previewMode ? (
           <div
             className="policy-editor-body"
-            style={{ padding: '26px 28px', minHeight: 520 }}
-            dangerouslySetInnerHTML={{ __html: htmlMap[lang] }}
+            style={{ padding: '26px 28px', minHeight: 440 }}
+            dangerouslySetInnerHTML={{
+              __html: currentDraft.content || '<p>No content yet for this language. Click Load Template or switch to Editor.</p>',
+            }}
           />
         ) : (
           <div
@@ -289,7 +421,7 @@ export default function PrivacyPolicyPage() {
             className="policy-editor-body"
             style={{
               padding: '26px 28px',
-              minHeight: 520,
+              minHeight: 440,
               outline: 'none',
             }}
           />

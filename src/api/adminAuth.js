@@ -80,3 +80,4 @@ export async function updateAdminProfile(token, { first_name, last_name, email }
   }
   return data;
 }
+
