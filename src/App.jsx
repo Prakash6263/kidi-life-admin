@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import LoginView from './components/LoginView';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
+import AdminProfileModal from './components/AdminProfileModal';
+import { getStoredToken, getAdminProfile, clearStoredToken } from './api/adminAuth';
 import DashboardPage from './pages/DashboardPage';
 import UsersPage from './pages/UsersPage';
 import StudentsPage from './pages/StudentsPage';
@@ -23,6 +25,9 @@ import {
 
 export default function App() {
   const [adminUser, setAdminUser] = useState(null);
+  const [authToken, setAuthToken] = useState(() => getStoredToken());
+  const [checkingAuth, setCheckingAuth] = useState(() => Boolean(getStoredToken()));
+  const [profileOpen, setProfileOpen] = useState(false);
   const [activePage, setActivePage] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
   const [adminLang, setAdminLang] = useState('en');
@@ -35,8 +40,48 @@ export default function App() {
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [transactions] = useState(INITIAL_TRANSACTIONS);
 
-  if (!adminUser) {
-    return <LoginView onLogin={(user) => setAdminUser(user)} />;
+  useEffect(() => {
+    if (!authToken || adminUser) {
+      setCheckingAuth(false);
+      return;
+    }
+    let active = true;
+    getAdminProfile(authToken)
+      .then((profile) => {
+        if (active) setAdminUser(profile);
+      })
+      .catch(() => {
+        if (active) {
+          clearStoredToken();
+          setAuthToken(null);
+          setAdminUser(null);
+        }
+      })
+      .finally(() => {
+        if (active) setCheckingAuth(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [authToken, adminUser]);
+
+  if (checkingAuth) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--color-navy-950)', fontWeight: 600 }}>
+        Verifying admin session...
+      </div>
+    );
+  }
+
+  if (!adminUser || !authToken) {
+    return (
+      <LoginView
+        onLogin={({ token, admin }) => {
+          setAuthToken(token);
+          setAdminUser(admin);
+        }}
+      />
+    );
   }
 
   const handleToggleUserStatus = (id) => {
@@ -241,7 +286,12 @@ export default function App() {
           setActivePage(page);
           setSearchQuery('');
         }}
-        onLogout={() => setAdminUser(null)}
+        onLogout={() => {
+          clearStoredToken();
+          setAuthToken(null);
+          setAdminUser(null);
+          setProfileOpen(false);
+        }}
       />
       <div className="main-area">
         <Topbar
@@ -250,10 +300,18 @@ export default function App() {
           onSearchChange={setSearchQuery}
           adminUser={adminUser}
           adminLang={adminLang}
-          onChangeLang={setAdminLang}
+          onOpenProfile={() => setProfileOpen(true)}
         />
         <main className="page-content">{renderPage()}</main>
       </div>
+      {profileOpen && (
+        <AdminProfileModal
+          token={authToken}
+          adminUser={adminUser}
+          onUpdated={(updated) => setAdminUser(updated)}
+          onClose={() => setProfileOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -1,24 +1,41 @@
 import { useState } from 'react';
 import { Lock, Mail, Eye, EyeOff, Check, ArrowLeft } from 'lucide-react';
+import { loginAdmin, saveStoredToken } from '../api/adminAuth';
 
 export default function LoginView({ onLogin }) {
   const [mode, setMode] = useState('login'); // 'login' | 'reset'
-  const [email, setEmail] = useState('admin@kidilife.app');
-  const [password, setPassword] = useState('kidilife2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [resetSent, setResetSent] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     if (mode === 'reset') {
       setResetSent(true);
       return;
     }
-    onLogin({
-      name: 'Admin User',
-      email: email || 'admin@kidilife.app',
-    });
+
+    setLoading(true);
+    try {
+      const data = await loginAdmin({
+        email: email.trim(),
+        password,
+      });
+      saveStoredToken(data.access_token, rememberMe);
+      onLogin({
+        token: data.access_token,
+        admin: data.admin,
+      });
+    } catch (err) {
+      setError(err.message || 'Login failed. Please check your credentials.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -136,6 +153,22 @@ export default function LoginView({ onLogin }) {
             <p style={{ fontSize: 14, color: '#6b7280', fontWeight: 400 }}>
               Enter your admin email to receive a reset link.
             </p>
+          </div>
+        )}
+
+        {error && mode === 'login' && (
+          <div
+            style={{
+              background: '#fdf2f8',
+              border: '1px solid #fbcfe8',
+              color: '#e03b65',
+              padding: '12px 14px',
+              borderRadius: '15px',
+              fontSize: 13,
+              marginBottom: 18,
+            }}
+          >
+            {error}
           </div>
         )}
 
@@ -350,6 +383,7 @@ export default function LoginView({ onLogin }) {
           {/* Primary Figma Button (#000000, rounded 20px, height 56px) */}
           <button
             type="submit"
+            disabled={loading}
             style={{
               marginTop: 8,
               height: 56,
@@ -360,12 +394,13 @@ export default function LoginView({ onLogin }) {
               borderRadius: '20px',
               fontSize: 16,
               fontWeight: 600,
-              cursor: 'pointer',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              opacity: loading ? 0.7 : 1,
               boxShadow: '0 6px 18px rgba(0, 0, 0, 0.14)',
               transition: 'transform 0.12s ease, opacity 0.15s ease',
             }}
           >
-            {mode === 'login' ? 'Login' : 'Send Reset Link'}
+            {mode === 'login' ? (loading ? 'Signing in...' : 'Login') : 'Send Reset Link'}
           </button>
 
           {mode === 'reset' && (

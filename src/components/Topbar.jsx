@@ -7,9 +7,18 @@ export default function Topbar({
   onSearchChange,
   adminUser,
   adminLang = 'en',
+  onOpenProfile,
 }) {
   const t = getAdminText(adminLang);
   const meta = t.pages[activePage] || t.pages.dashboard;
+
+  const fullName = [adminUser?.first_name, adminUser?.last_name].filter(Boolean).join(' ') || adminUser?.email || 'Admin User';
+  const initials = fullName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('') || 'AD';
 
   return (
     <header className="topbar">
@@ -63,13 +72,20 @@ export default function Topbar({
           />
         </button>
 
-        <div
+        <button
+          type="button"
+          onClick={onOpenProfile}
+          title="View & Edit Admin Profile"
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            paddingLeft: 8,
+            paddingLeft: 10,
+            border: 'none',
             borderLeft: '1px solid var(--color-border)',
+            background: 'transparent',
+            cursor: 'pointer',
+            textAlign: 'left',
           }}
         >
           <div
@@ -85,13 +101,13 @@ export default function Topbar({
               fontWeight: 700,
             }}
           >
-            AM
+            {initials}
           </div>
           <div style={{ lineHeight: 1.25 }}>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>{adminUser?.name || 'Admin User'}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-navy-950)' }}>{fullName}</div>
             <div style={{ fontSize: 11.5, color: 'var(--color-text-muted)' }}>{t.superAdmin}</div>
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );
