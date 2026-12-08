@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Award, CreditCard, Plus, Gamepad2, Receipt } from 'lucide-react';
-import { LANGUAGES } from '../data/mockData';
+import { LANGUAGES } from '../data/languages';
 import LanguageSelect from '../components/LanguageSelect';
 
 export default function RewardsPage({

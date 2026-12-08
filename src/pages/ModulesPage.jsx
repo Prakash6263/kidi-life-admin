@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Gamepad2, Plus } from 'lucide-react';
-import { LANGUAGES } from '../data/mockData';
+import { LANGUAGES } from '../data/languages';
 import LanguageSelect from '../components/LanguageSelect';
 
 export default function ModulesPage({ modules, searchQuery, onToggleModule, onAddModule }) {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Save, Check, Plus, Trash2, Globe, Languages, RefreshCw } from 'lucide-react';
-import { LANGUAGES } from '../data/mockData';
+import { LANGUAGES } from '../data/languages';
 import {
   listFaqs,
   createFaq,

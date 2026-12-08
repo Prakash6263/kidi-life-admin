@@ -13,15 +13,6 @@ import RewardsPage from './pages/RewardsPage';
 import NotificationsPage from './pages/NotificationsPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import SettingsPage from './pages/SettingsPage';
-import {
-  INITIAL_USERS,
-  INITIAL_STUDENTS,
-  INITIAL_MODULES,
-  INITIAL_REWARDS,
-  INITIAL_SUBSCRIPTIONS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_TRANSACTIONS,
-} from './data/mockData';
 
 export default function App() {
   const [adminUser, setAdminUser] = useState(null);
@@ -32,13 +23,13 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [adminLang, setAdminLang] = useState('en');
 
-  const [users, setUsers] = useState(INITIAL_USERS);
-  const [students, setStudents] = useState(INITIAL_STUDENTS);
-  const [modules, setModules] = useState(INITIAL_MODULES);
-  const [rewards, setRewards] = useState(INITIAL_REWARDS);
-  const [subscriptions, setSubscriptions] = useState(INITIAL_SUBSCRIPTIONS);
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
-  const [transactions] = useState(INITIAL_TRANSACTIONS);
+  const [users, setUsers] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [modules, setModules] = useState([]);
+  const [rewards, setRewards] = useState([]);
+  const [subscriptions, setSubscriptions] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [transactions] = useState([]);
 
   useEffect(() => {
     if (!authToken || adminUser) {

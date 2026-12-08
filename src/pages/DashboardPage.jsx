@@ -1,11 +1,10 @@
 import { Users, GraduationCap, Gamepad2, TrendingUp, ArrowUpRight } from 'lucide-react';
-import { WEEKLY_ENGAGEMENT } from '../data/mockData';
 
-export default function DashboardPage({ users, students, modules, onNavigate }) {
+export default function DashboardPage({ users = [], students = [], modules = [], weeklyEngagement = [], onNavigate }) {
   const activeGames = modules.filter((m) => m.enabled).length;
-  const avgProgress = Math.round(
-    students.reduce((acc, s) => acc + s.progress, 0) / Math.max(students.length, 1)
-  );
+  const avgProgress = students.length
+    ? Math.round(students.reduce((acc, s) => acc + s.progress, 0) / students.length)
+    : 0;
 
   const stats = [
     {
@@ -43,7 +42,8 @@ export default function DashboardPage({ users, students, modules, onNavigate }) 
   ];
 
   const maxSession = Math.max(
-    ...WEEKLY_ENGAGEMENT.map((d) => Math.max(d.parentSessions, d.educatorSessions))
+    1,
+    ...weeklyEngagement.map((d) => Math.max(d.parentSessions, d.educatorSessions))
   );
 
   return (
@@ -107,55 +107,61 @@ export default function DashboardPage({ users, students, modules, onNavigate }) 
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-end',
-              justifyContent: 'space-between',
-              gap: 12,
-              height: 190,
-              paddingTop: 12,
-            }}
-          >
-            {WEEKLY_ENGAGEMENT.map((d) => (
-              <div
-                key={d.day}
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 8,
-                  height: '100%',
-                  justifyContent: 'flex-end',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: '145px' }}>
-                  <div
-                    title={`Parents: ${d.parentSessions}`}
-                    style={{
-                      width: 14,
-                      height: `${(d.parentSessions / maxSession) * 100}%`,
-                      background: '#4cbca6',
-                      borderRadius: '6px 6px 0 0',
-                    }}
-                  />
-                  <div
-                    title={`Educators: ${d.educatorSessions}`}
-                    style={{
-                      width: 14,
-                      height: `${(d.educatorSessions / maxSession) * 100}%`,
-                      background: '#6d61f2',
-                      borderRadius: '6px 6px 0 0',
-                    }}
-                  />
+          {weeklyEngagement.length === 0 ? (
+            <div style={{ padding: '48px 0', textAlign: 'center', fontSize: 13.5, color: 'var(--color-text-secondary)' }}>
+              No engagement data yet. Connect analytics API to populate weekly sessions.
+            </div>
+          ) : (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-end',
+                justifyContent: 'space-between',
+                gap: 12,
+                height: 190,
+                paddingTop: 12,
+              }}
+            >
+              {weeklyEngagement.map((d) => (
+                <div
+                  key={d.day}
+                  style={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 8,
+                    height: '100%',
+                    justifyContent: 'flex-end',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: '145px' }}>
+                    <div
+                      title={`Parents: ${d.parentSessions}`}
+                      style={{
+                        width: 14,
+                        height: `${(d.parentSessions / maxSession) * 100}%`,
+                        background: '#4cbca6',
+                        borderRadius: '6px 6px 0 0',
+                      }}
+                    />
+                    <div
+                      title={`Educators: ${d.educatorSessions}`}
+                      style={{
+                        width: 14,
+                        height: `${(d.educatorSessions / maxSession) * 100}%`,
+                        background: '#6d61f2',
+                        borderRadius: '6px 6px 0 0',
+                      }}
+                    />
+                  </div>
+                  <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', fontWeight: 500 }}>
+                    {d.day}
+                  </span>
                 </div>
-                <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', fontWeight: 500 }}>
-                  {d.day}
-                </span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>

@@ -18,7 +18,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { PRIVACY_POLICY_CONTENT } from '../data/privacyPolicyData';
-import { LANGUAGES } from '../data/mockData';
+import { LANGUAGES } from '../data/languages';
 import {
   getPrivacyPolicy,
   createPrivacyPolicyTranslation,

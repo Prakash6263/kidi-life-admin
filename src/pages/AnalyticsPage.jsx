@@ -1,12 +1,11 @@
 import { Download } from 'lucide-react';
-import { WEEKLY_ENGAGEMENT } from '../data/mockData';
 
 function csvCell(value) {
   const str = String(value ?? '');
   return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
 }
 
-export default function AnalyticsPage({ students, modules }) {
+export default function AnalyticsPage({ students = [], modules = [], weeklyEngagement = [] }) {
   const handleExport = () => {
     const rows = [
       ['Kidi-Life Analytics Report', `Generated: ${new Date().toLocaleString()}`],
@@ -35,7 +34,7 @@ export default function AnalyticsPage({ students, modules }) {
       [],
       ['Weekly Engagement'],
       ['Day', 'Parent Sessions', 'Educator Sessions'],
-      ...WEEKLY_ENGAGEMENT.map((w) => [w.day, w.parentSessions, w.educatorSessions]),
+      ...weeklyEngagement.map((w) => [w.day, w.parentSessions, w.educatorSessions]),
     ];
 
     const csvContent = '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');

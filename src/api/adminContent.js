@@ -119,3 +119,4 @@ export function deleteFaqTranslation(token, faqId, language) {
     }
   );
 }
+

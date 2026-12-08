@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { UserPlus, CheckCircle2, Clock, Ban, Globe } from 'lucide-react';
-import { LANGUAGES } from '../data/mockData';
+import { LANGUAGES } from '../data/languages';
 
 export default function UsersPage({ users, searchQuery, onToggleStatus, onAddUser }) {
   const [roleFilter, setRoleFilter] = useState('All');

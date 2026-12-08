@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Star, UserPlus } from 'lucide-react';
-import { LANGUAGES } from '../data/mockData';
+import { LANGUAGES } from '../data/languages';
 import LanguageSelect from '../components/LanguageSelect';
 
 const ACCESSIBILITY_PRESETS = [

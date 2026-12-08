@@ -1,5 +1,5 @@
 import { Globe } from 'lucide-react';
-import { LANGUAGES } from '../data/mockData';
+import { LANGUAGES } from '../data/languages';
 
 export default function LanguageSelect({ label = 'Language', value, onChange, isFilled }) {
   const filledCount = LANGUAGES.filter((l) => isFilled?.(l.id)).length;
