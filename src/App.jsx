@@ -7,6 +7,7 @@ import { getStoredToken, getAdminProfile, clearStoredToken } from './api/adminAu
 import DashboardPage from './pages/DashboardPage';
 import UsersPage from './pages/UsersPage';
 import StudentsPage from './pages/StudentsPage';
+import CategoriesPage from './pages/CategoriesPage';
 import ModulesPage from './pages/ModulesPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import RewardsPage from './pages/RewardsPage';
@@ -220,6 +221,8 @@ export default function App() {
             onUpdateAccessibility={handleUpdateAccessibility}
           />
         );
+      case 'categories':
+        return <CategoriesPage token={authToken} searchQuery={searchQuery} />;
       case 'modules':
         return (
           <ModulesPage

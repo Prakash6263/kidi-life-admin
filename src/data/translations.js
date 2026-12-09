@@ -8,6 +8,7 @@ export const ADMIN_TRANSLATIONS = {
       dashboard: 'Dashboard',
       users: 'Parents & Educators',
       students: 'Children & Students',
+      categories: 'Categories',
       modules: 'Games & Modules',
       analytics: 'Analytics & Reports',
       rewards: 'Rewards & Plans',
@@ -27,6 +28,10 @@ export const ADMIN_TRANSLATIONS = {
       students: {
         title: 'Children & Students',
         subtitle: 'Track child profiles, accessibility presets, and learning progress.',
+      },
+      categories: {
+        title: 'Admin Categories',
+        subtitle: 'Create, update, deactivate, and translate learning categories with Mobile & iPad images.',
       },
       modules: {
         title: 'Games & Learning Modules',

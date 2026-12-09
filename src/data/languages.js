@@ -10,3 +10,4 @@ export const LANGUAGES = [
   { id: 'ja', label: '日本語', subLabel: 'Japanese' },
   { id: 'ru', label: 'Русский', subLabel: 'Russian' },
 ];
+
