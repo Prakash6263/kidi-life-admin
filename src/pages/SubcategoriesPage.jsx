@@ -80,6 +80,7 @@ export default function SubcategoriesPage({ token, searchQuery = '' }) {
   const [contents, setContents] = useState([]);
   const [contentLoading, setContentLoading] = useState(false);
   const [contentSaving, setContentSaving] = useState(false);
+  const [showContentForm, setShowContentForm] = useState(false);
   const [editingContentId, setEditingContentId] = useState(null);
   const [contentForm, setContentForm] = useState({
     title: '',
@@ -329,6 +330,7 @@ export default function SubcategoriesPage({ token, searchQuery = '' }) {
   // Contents Handlers
   const resetContentForm = () => {
     setEditingContentId(null);
+    setShowContentForm(false);
     setContentForm({
       title: '',
       description: '',
@@ -345,6 +347,7 @@ export default function SubcategoriesPage({ token, searchQuery = '' }) {
     setContentLoading(true);
     setError('');
     setEditingContentId(null);
+    setShowContentForm(false);
     try {
       const data = await listSubcategoryContents(token, sub.id);
       const items = data?.items || [];
@@ -913,21 +916,39 @@ export default function SubcategoriesPage({ token, searchQuery = '' }) {
       {/* Subcategory Contents Modal */}
       {contentSub && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(12, 28, 54, 0.45)', display: 'grid', placeItems: 'center', padding: 20, zIndex: 50 }}>
-          <div className="card" style={{ width: '100%', maxWidth: 780, maxHeight: '90vh', overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="card" style={{ width: '100%', maxWidth: 880, maxHeight: '90vh', overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
               <div>
                 <h3 style={{ fontSize: 17, fontWeight: 700 }}>Subcategory Contents — {contentSub.title || contentSub.category_key}</h3>
                 <p style={{ fontSize: 12.5, color: 'var(--color-text-secondary)' }}>
-                  Manage videos, audio, and thumbnails for this subcategory.
+                  {contents.length} item(s) • Manage videos, audio, and thumbnails for this subcategory.
                 </p>
               </div>
-              <button type="button" className="btn btn-outline" style={{ padding: 6 }} onClick={() => setContentSub(null)}>
-                <X size={16} />
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-teal"
+                  style={{ padding: '7px 12px', fontSize: 13 }}
+                  onClick={() => {
+                    if (showContentForm) {
+                      resetContentForm();
+                    } else {
+                      setEditingContentId(null);
+                      setShowContentForm(true);
+                    }
+                  }}
+                >
+                  <Plus size={15} /> {showContentForm ? 'Close Form' : 'Add Content'}
+                </button>
+                <button type="button" className="btn btn-outline" style={{ padding: 6 }} onClick={() => setContentSub(null)}>
+                  <X size={16} />
+                </button>
+              </div>
             </div>
 
-            {/* Create / Edit Content Form */}
-            <form onSubmit={handleSaveContent} style={{ background: 'var(--color-bg)', padding: 16, borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {/* Create / Edit Content Form (Collapsible) */}
+            {showContentForm && (
+              <form onSubmit={handleSaveContent} style={{ background: 'var(--color-bg)', padding: 16, borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ fontWeight: 700, fontSize: 14 }}>
                 {editingContentId ? 'Edit Content Item' : 'Add New Content Item'}
               </div>
@@ -963,17 +984,16 @@ export default function SubcategoriesPage({ token, searchQuery = '' }) {
                   Active
                 </label>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  {editingContentId && (
-                    <button type="button" className="btn btn-outline" onClick={resetContentForm}>
-                      Cancel Edit
-                    </button>
-                  )}
+                  <button type="button" className="btn btn-outline" onClick={resetContentForm}>
+                    Cancel
+                  </button>
                   <button type="submit" className="btn btn-teal" disabled={contentSaving}>
-                    <Plus size={15} /> {contentSaving ? 'Saving...' : editingContentId ? 'Update Content' : 'Add Content'}
+                    <Plus size={15} /> {contentSaving ? 'Saving...' : editingContentId ? 'Update Content' : 'Save Content'}
                   </button>
                 </div>
               </div>
             </form>
+            )}
 
             {/* Contents List */}
             {contentLoading ? (
@@ -1034,6 +1054,7 @@ export default function SubcategoriesPage({ token, searchQuery = '' }) {
                               style={{ padding: '5px 8px', fontSize: 12 }}
                               onClick={() => {
                                 setEditingContentId(item.id);
+                                setShowContentForm(true);
                                 setContentForm({
                                   title: item.title || '',
                                   description: item.description || '',
@@ -1069,3 +1090,4 @@ export default function SubcategoriesPage({ token, searchQuery = '' }) {
     </div>
   );
 }
+

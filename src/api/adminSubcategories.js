@@ -190,3 +190,4 @@ export async function deleteSubcategoryContent(token, subcategoryId, contentId) 
   );
   return handleResponse(res);
 }
+
