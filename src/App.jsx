@@ -8,6 +8,7 @@ import DashboardPage from './pages/DashboardPage';
 import UsersPage from './pages/UsersPage';
 import StudentsPage from './pages/StudentsPage';
 import CategoriesPage from './pages/CategoriesPage';
+import SubcategoriesPage from './pages/SubcategoriesPage';
 import ModulesPage from './pages/ModulesPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import RewardsPage from './pages/RewardsPage';
@@ -223,6 +224,8 @@ export default function App() {
         );
       case 'categories':
         return <CategoriesPage token={authToken} searchQuery={searchQuery} />;
+      case 'subcategories':
+        return <SubcategoriesPage token={authToken} searchQuery={searchQuery} />;
       case 'modules':
         return (
           <ModulesPage

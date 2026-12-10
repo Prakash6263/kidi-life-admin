@@ -127,3 +127,4 @@ export async function deleteCategoryTranslation(token, categoryId, language) {
   );
   return handleResponse(res);
 }
+

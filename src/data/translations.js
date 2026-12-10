@@ -9,6 +9,7 @@ export const ADMIN_TRANSLATIONS = {
       users: 'Parents & Educators',
       students: 'Children & Students',
       categories: 'Categories',
+      subcategories: 'Subcategories',
       modules: 'Games & Modules',
       analytics: 'Analytics & Reports',
       rewards: 'Rewards & Plans',
@@ -32,6 +33,10 @@ export const ADMIN_TRANSLATIONS = {
       categories: {
         title: 'Admin Categories',
         subtitle: 'Create, update, deactivate, and translate learning categories with Mobile & iPad images.',
+      },
+      subcategories: {
+        title: 'Admin Subcategories',
+        subtitle: 'Manage game-mapped subcategories, translations, and video/audio contents.',
       },
       modules: {
         title: 'Games & Learning Modules',
