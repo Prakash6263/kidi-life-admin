@@ -1,49 +1,50 @@
-import { useState } from 'react';
-import { UserPlus, CheckCircle2, Clock, Ban, Globe } from 'lucide-react';
-import { LANGUAGES } from '../data/languages';
+import { useState, useEffect, useCallback } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import { listAdminUsers } from '../api/adminUsers';
 
-export default function UsersPage({ users, searchQuery, onToggleStatus, onAddUser }) {
-  const [roleFilter, setRoleFilter] = useState('All');
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [newUser, setNewUser] = useState({ name: '', email: '', role: 'Parent', plan: 'Starter', language: 'en' });
+export default function UsersPage({ token, searchQuery = '' }) {
+  const [users, setUsers] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
+  const limit = 10;
 
-  const filtered = users.filter((u) => {
-    const matchesRole = roleFilter === 'All' || u.role === roleFilter;
-    const q = searchQuery.trim().toLowerCase();
-    const matchesSearch =
-      !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
-    return matchesRole && matchesSearch;
-  });
+  const [roleFilter, setRoleFilter] = useState('');
+  const [activeFilter, setActiveFilter] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleCreate = (e) => {
-    e.preventDefault();
-    if (!newUser.name.trim() || !newUser.email.trim()) return;
-    onAddUser(newUser);
-    setNewUser({ name: '', email: '', role: 'Parent', plan: 'Starter' });
-    setShowAddForm(false);
-  };
-
-  const renderStatusBadge = (status) => {
-    if (status === 'Verified') {
-      return (
-        <span className="badge badge-green" style={{ gap: 4 }}>
-          <CheckCircle2 size={12} /> Verified
-        </span>
-      );
+  const fetchUsers = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
+    setError('');
+    try {
+      const data = await listAdminUsers(token, {
+        role: roleFilter || undefined,
+        search: searchQuery.trim() || undefined,
+        is_active: activeFilter === '' ? undefined : activeFilter === 'true',
+        page,
+        limit,
+      });
+      setUsers(data?.users || []);
+      setTotal(data?.total ?? 0);
+      setTotalPages(Math.max(1, data?.total_pages ?? 1));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-    if (status === 'Pending') {
-      return (
-        <span className="badge badge-purple" style={{ gap: 4 }}>
-          <Clock size={12} /> Pending
-        </span>
-      );
-    }
-    return (
-      <span className="badge badge-pink" style={{ gap: 4 }}>
-        <Ban size={12} /> Suspended
-      </span>
-    );
-  };
+  }, [token, roleFilter, searchQuery, activeFilter, page, limit]);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -57,101 +58,61 @@ export default function UsersPage({ users, searchQuery, onToggleStatus, onAddUse
           gap: 12,
         }}
       >
-        <div style={{ display: 'flex', gap: 8 }}>
-          {['All', 'Parent', 'Educator'].map((role) => (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {[
+            { value: '', label: 'All Users' },
+            { value: 'parent', label: 'Parents' },
+            { value: 'educator', label: 'Educators' },
+          ].map((item) => (
             <button
-              key={role}
+              key={item.label}
               type="button"
-              onClick={() => setRoleFilter(role)}
-              className={`btn ${roleFilter === role ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => {
+                setRoleFilter(item.value);
+                setPage(1);
+              }}
+              className={`btn ${roleFilter === item.value ? 'btn-primary' : 'btn-outline'}`}
             >
-              {role === 'All' ? 'All Users' : `${role}s`}
+              {item.label}
             </button>
           ))}
         </div>
 
-        <button type="button" className="btn btn-teal" onClick={() => setShowAddForm(!showAddForm)}>
-          <UserPlus size={16} />
-          <span>{showAddForm ? 'Close Form' : 'Add Parent / Educator'}</span>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <select
+            className="input"
+            style={{ width: 150, padding: '8px 10px', fontSize: 13 }}
+            value={activeFilter}
+            onChange={(e) => {
+              setActiveFilter(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All Status</option>
+            <option value="true">Active Only</option>
+            <option value="false">Inactive Only</option>
+          </select>
+
+          <button type="button" className="btn btn-outline" onClick={fetchUsers} disabled={loading}>
+            <RefreshCw size={15} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
-      {showAddForm && (
-        <form
-          onSubmit={handleCreate}
-          className="card"
+      {error && (
+        <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 12,
-            alignItems: 'end',
+            background: '#fdf2f8',
+            border: '1px solid #fbcfe8',
+            color: '#e03b65',
+            padding: '10px 16px',
+            borderRadius: '12px',
+            fontSize: 13.5,
           }}
         >
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Full Name</label>
-            <input
-              className="input"
-              required
-              value={newUser.name}
-              onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
-              placeholder="e.g. Sarah Jenkins"
-            />
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Email</label>
-            <input
-              className="input"
-              type="email"
-              required
-              value={newUser.email}
-              onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-              placeholder="sarah@kidilife.app"
-            />
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Role</label>
-            <select
-              className="input"
-              value={newUser.role}
-              onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
-            >
-              <option value="Parent">Parent</option>
-              <option value="Educator">Educator</option>
-            </select>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Plan</label>
-            <select
-              className="input"
-              value={newUser.plan}
-              onChange={(e) => setNewUser({ ...newUser, plan: e.target.value })}
-            >
-              <option value="Starter">Starter</option>
-              <option value="Premium Family">Premium Family</option>
-              <option value="Educator Pro">Educator Pro</option>
-            </select>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-              <Globe size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-              APK Language
-            </label>
-            <select
-              className="input"
-              value={newUser.language}
-              onChange={(e) => setNewUser({ ...newUser, language: e.target.value })}
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.label} ({l.subLabel})
-                </option>
-              ))}
-            </select>
-          </div>
-          <button type="submit" className="btn btn-primary">
-            Create Account
-          </button>
-        </form>
+          {error}
+        </div>
       )}
 
       <div className="card-table">
@@ -160,45 +121,146 @@ export default function UsersPage({ users, searchQuery, onToggleStatus, onAddUse
             <thead>
               <tr>
                 <th>User</th>
+                <th>Phone</th>
                 <th>Role</th>
-                <th>Children / Students</th>
-                <th>Plan</th>
+                <th>Children</th>
+                <th>Verification</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th>Joined</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((user) => (
-                <tr key={user.id}>
-                  <td>
-                    <div style={{ fontWeight: 600 }}>{user.name}</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--color-text-secondary)' }}>{user.email}</div>
-                  </td>
-                  <td>
-                    <span className={`badge ${user.role === 'Educator' ? 'badge-purple' : 'badge-teal'}`}>
-                      {user.role}
-                    </span>
-                  </td>
-                  <td>{user.childrenCount}</td>
-                  <td>{user.plan}</td>
-                  <td>{renderStatusBadge(user.status)}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn btn-outline"
-                      style={{ padding: '6px 12px', fontSize: 12.5 }}
-                      onClick={() => onToggleStatus(user.id)}
-                    >
-                      {user.status === 'Verified' ? 'Suspend' : 'Verify'}
-                    </button>
+              {loading ? (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: 28, color: 'var(--color-text-secondary)' }}>
+                    Loading users from server...
                   </td>
                 </tr>
-              ))}
+              ) : users.length === 0 ? (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: 28, color: 'var(--color-text-secondary)' }}>
+                    No users found.
+                  </td>
+                </tr>
+              ) : (
+                users.map((user) => {
+                  const displayName =
+                    user.full_name ||
+                    [user.first_name, user.last_name].filter(Boolean).join(' ') ||
+                    user.email;
+                  const initials = displayName
+                    .split(' ')
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((p) => p[0].toUpperCase())
+                    .join('');
+                  const phoneText = [user.country_code, user.phone].filter(Boolean).join(' ') || '—';
+                  const isEducator = (user.role || '').toLowerCase() === 'educator';
+
+                  return (
+                    <tr key={user.id}>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          {user.profile_image ? (
+                            <img
+                              src={user.profile_image}
+                              alt={displayName}
+                              style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+                            />
+                          ) : (
+                            <div
+                              style={{
+                                width: 36,
+                                height: 36,
+                                borderRadius: '50%',
+                                background: isEducator ? 'var(--color-purple-50)' : '#ecfdf5',
+                                color: isEducator ? 'var(--color-purple-500)' : '#13565f',
+                                display: 'grid',
+                                placeItems: 'center',
+                                fontWeight: 700,
+                                fontSize: 12.5,
+                                flexShrink: 0,
+                              }}
+                            >
+                              {initials}
+                            </div>
+                          )}
+                          <div>
+                            <div style={{ fontWeight: 600, color: 'var(--color-navy-950)' }}>{displayName}</div>
+                            <div style={{ fontSize: 12.5, color: 'var(--color-text-secondary)' }}>{user.email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', color: 'var(--color-text-secondary)' }}>{phoneText}</td>
+                      <td>
+                        <span className={`badge ${isEducator ? 'badge-purple' : 'badge-teal'}`}>
+                          {isEducator ? 'Educator' : 'Parent'}
+                        </span>
+                      </td>
+                      <td>{user.child_count ?? 0}</td>
+                      <td>
+                        {user.is_verified ? (
+                          <span className="badge badge-green" style={{ gap: 4 }}>
+                            <CheckCircle2 size={12} /> Verified
+                          </span>
+                        ) : (
+                          <span className="badge badge-purple" style={{ gap: 4 }}>
+                            <Clock size={12} /> Unverified
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <span className={`badge ${user.is_active ? 'badge-green' : 'badge-pink'}`}>
+                          {user.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', color: 'var(--color-text-secondary)', fontSize: 12.5 }}>
+                        {user.created_at ? new Date(user.created_at).toLocaleDateString() : '—'}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
+        </div>
+
+        <div
+          style={{
+            padding: '12px 18px',
+            borderTop: '1px solid var(--color-border)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontSize: 13,
+            color: 'var(--color-text-secondary)',
+          }}
+        >
+          <span>
+            Page {page} of {totalPages} ({total} total users)
+          </span>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ padding: '6px 10px' }}
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              <ChevronLeft size={15} /> Prev
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ padding: '6px 10px' }}
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            >
+              Next <ChevronRight size={15} />
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
 }
-

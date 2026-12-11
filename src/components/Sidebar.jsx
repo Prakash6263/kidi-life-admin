@@ -17,7 +17,7 @@ import { getAdminText } from '../data/translations';
 
 const NAV_ITEMS = [
   // { id: 'dashboard', icon: LayoutDashboard },
-  // { id: 'users', icon: Users },
+  { id: 'users', icon: Users },
   // { id: 'students', icon: GraduationCap },
   { id: 'categories', icon: FolderKanban },
   { id: 'subcategories', icon: Layers },

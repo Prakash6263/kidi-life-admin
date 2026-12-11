@@ -205,14 +205,7 @@ export default function App() {
   const renderPage = () => {
     switch (activePage) {
       case 'users':
-        return (
-          <UsersPage
-            users={users}
-            searchQuery={searchQuery}
-            onToggleStatus={handleToggleUserStatus}
-            onAddUser={handleAddUser}
-          />
-        );
+        return <UsersPage token={authToken} searchQuery={searchQuery} />;
       case 'students':
         return (
           <StudentsPage
