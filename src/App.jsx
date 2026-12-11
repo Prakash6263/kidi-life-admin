@@ -21,7 +21,7 @@ export default function App() {
   const [authToken, setAuthToken] = useState(() => getStoredToken());
   const [checkingAuth, setCheckingAuth] = useState(() => Boolean(getStoredToken()));
   const [profileOpen, setProfileOpen] = useState(false);
-  const [activePage, setActivePage] = useState('dashboard');
+  const [activePage, setActivePage] = useState('categories');
   const [searchQuery, setSearchQuery] = useState('');
   const [adminLang, setAdminLang] = useState('en');
 

@@ -16,15 +16,15 @@ import {
 import { getAdminText } from '../data/translations';
 
 const NAV_ITEMS = [
-  { id: 'dashboard', icon: LayoutDashboard },
-  { id: 'users', icon: Users },
-  { id: 'students', icon: GraduationCap },
+  // { id: 'dashboard', icon: LayoutDashboard },
+  // { id: 'users', icon: Users },
+  // { id: 'students', icon: GraduationCap },
   { id: 'categories', icon: FolderKanban },
   { id: 'subcategories', icon: Layers },
   // { id: 'modules', icon: Gamepad2 },
-  { id: 'analytics', icon: BarChart3 },
-  { id: 'rewards', icon: Award },
-  { id: 'notifications', icon: Bell },
+  // { id: 'analytics', icon: BarChart3 },
+  // { id: 'rewards', icon: Award },
+  // { id: 'notifications', icon: Bell },
   { id: 'privacy', icon: ShieldCheck },
   { id: 'settings', icon: Settings },
 ];
