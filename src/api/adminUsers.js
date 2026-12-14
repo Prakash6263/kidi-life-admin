@@ -33,3 +33,31 @@ export async function listAdminUsers(
   }
   return data;
 }
+
+export async function getUserChildren(
+  token,
+  userId,
+  { page = 1, limit = 10, include_levels = false, language } = {}
+) {
+  const params = new URLSearchParams();
+  params.set('page', String(page));
+  params.set('limit', String(limit));
+  params.set('include_levels', String(include_levels));
+  if (language) params.set('language', language);
+
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/admin/users/${encodeURIComponent(userId)}/children?${params.toString()}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = new Error(parseErrorMessage(data, `Failed to load children (${res.status})`));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
