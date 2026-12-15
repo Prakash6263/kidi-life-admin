@@ -11,6 +11,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { LANGUAGES } from '../data/languages';
+import SafeImage from '../components/SafeImage';
 import {
   listAdminCategories,
   getAdminCategory,
@@ -568,37 +569,11 @@ export default function CategoriesPage({ token, searchQuery = '' }) {
                     <tr key={cat.id}>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          {primaryTrans?.mobileImage ? (
-                            <img
-                              src={primaryTrans.mobileImage}
-                              alt={primaryTrans.title || cat.category_key}
-                              style={{
-                                width: 42,
-                                height: 42,
-                                borderRadius: '10px',
-                                objectFit: 'cover',
-                                background: '#f1f5f9',
-                                flexShrink: 0,
-                              }}
-                            />
-                          ) : (
-                            <div
-                              style={{
-                                width: 42,
-                                height: 42,
-                                borderRadius: '10px',
-                                background: 'var(--color-purple-50)',
-                                color: 'var(--color-purple-500)',
-                                display: 'grid',
-                                placeItems: 'center',
-                                fontWeight: 700,
-                                fontSize: 12,
-                                flexShrink: 0,
-                              }}
-                            >
-                              {(cat.category_key || 'CT').slice(0, 2).toUpperCase()}
-                            </div>
-                          )}
+                          <SafeImage
+                            src={primaryTrans?.mobileImage}
+                            alt={primaryTrans?.title || cat.category_key}
+                            fallbackText={cat.category_key || 'CT'}
+                          />
                           <div>
                             <div style={{ fontWeight: 600, color: 'var(--color-navy-950)' }}>
                               {primaryTrans?.title || cat.category_key}

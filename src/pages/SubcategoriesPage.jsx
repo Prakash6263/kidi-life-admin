@@ -13,6 +13,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { LANGUAGES } from '../data/languages';
+import SafeImage from '../components/SafeImage';
 import { listAdminCategories } from '../api/adminCategories';
 import {
   listSubcategoriesByCategory,
@@ -670,30 +671,11 @@ export default function SubcategoriesPage({ token, searchQuery = '' }) {
                   <tr key={sub.id}>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        {sub.mobileImage ? (
-                          <img
-                            src={sub.mobileImage}
-                            alt={sub.title || sub.category_key}
-                            style={{ width: 42, height: 42, borderRadius: '10px', objectFit: 'cover', background: '#f1f5f9', flexShrink: 0 }}
-                          />
-                        ) : (
-                          <div
-                            style={{
-                              width: 42,
-                              height: 42,
-                              borderRadius: '10px',
-                              background: 'var(--color-purple-50)',
-                              color: 'var(--color-purple-500)',
-                              display: 'grid',
-                              placeItems: 'center',
-                              fontWeight: 700,
-                              fontSize: 12,
-                              flexShrink: 0,
-                            }}
-                          >
-                            {(sub.category_key || 'SC').slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
+                        <SafeImage
+                          src={sub.mobileImage}
+                          alt={sub.title || sub.category_key}
+                          fallbackText={sub.category_key || 'SC'}
+                        />
                         <div>
                           <div style={{ fontWeight: 600, color: 'var(--color-navy-950)' }}>
                             {sub.title || sub.category_key}
