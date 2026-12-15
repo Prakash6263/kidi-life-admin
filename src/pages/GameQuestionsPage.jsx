@@ -169,6 +169,7 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
   const [mediaFile, setMediaFile] = useState(null);
   const [mediaPreview, setMediaPreview] = useState('');
   const [mediaSaving, setMediaSaving] = useState(false);
+  const [expandedAnswerId, setExpandedAnswerId] = useState(null);
 
   const flashStatus = (msg) => {
     setStatusMsg(msg);
@@ -689,8 +690,35 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
                       <td>
                         <span className="badge badge-purple">{q.question_type || 'standard'}</span>
                       </td>
-                      <td style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={ansText}>
-                        {ansText || '—'}
+                      <td style={{ maxWidth: 220 }}>
+                        {ansText && ansText.length > 26 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedAnswerId(expandedAnswerId === q.id ? null : q.id)
+                            }
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              padding: 0,
+                              textAlign: 'left',
+                              cursor: 'pointer',
+                              color: 'var(--color-text-primary)',
+                              fontSize: 13,
+                              wordBreak: 'break-word',
+                              whiteSpace: expandedAnswerId === q.id ? 'normal' : 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              maxWidth: expandedAnswerId === q.id ? 260 : 210,
+                              display: 'block',
+                            }}
+                            title={expandedAnswerId === q.id ? 'Click to collapse' : 'Click to show all'}
+                          >
+                            {ansText}
+                          </button>
+                        ) : (
+                          <span>{ansText || '—'}</span>
+                        )}
                       </td>
                       <td>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
