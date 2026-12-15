@@ -9,6 +9,7 @@ import UsersPage from './pages/UsersPage';
 import StudentsPage from './pages/StudentsPage';
 import CategoriesPage from './pages/CategoriesPage';
 import SubcategoriesPage from './pages/SubcategoriesPage';
+import GameQuestionsPage from './pages/GameQuestionsPage';
 import ModulesPage from './pages/ModulesPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import RewardsPage from './pages/RewardsPage';
@@ -219,6 +220,8 @@ export default function App() {
         return <CategoriesPage token={authToken} searchQuery={searchQuery} />;
       case 'subcategories':
         return <SubcategoriesPage token={authToken} searchQuery={searchQuery} />;
+      case 'gameQuestions':
+        return <GameQuestionsPage token={authToken} searchQuery={searchQuery} />;
       case 'modules':
         return (
           <ModulesPage

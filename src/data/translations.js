@@ -10,6 +10,7 @@ export const ADMIN_TRANSLATIONS = {
       students: 'Children & Students',
       categories: 'Categories',
       subcategories: 'Subcategories',
+      gameQuestions: 'Game Questions',
       modules: 'Games & Modules',
       analytics: 'Analytics & Reports',
       rewards: 'Rewards & Plans',
@@ -37,6 +38,10 @@ export const ADMIN_TRANSLATIONS = {
       subcategories: {
         title: 'Admin Subcategories',
         subtitle: 'Manage game-mapped subcategories, translations, and video/audio contents.',
+      },
+      gameQuestions: {
+        title: 'Admin Game Questions',
+        subtitle: 'Create, update, deactivate, translate, and upload media for subcategory game questions.',
       },
       modules: {
         title: 'Games & Learning Modules',
