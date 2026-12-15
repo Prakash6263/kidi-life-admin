@@ -44,6 +44,93 @@ function formatJsonValue(val) {
   return JSON.stringify(val, null, 2);
 }
 
+function formatFieldLabel(key) {
+  return key
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function StructuredJsonField({ label, value, onChange, placeholder }) {
+  const [rawMode, setRawMode] = useState(false);
+  const parsed = tryParseJson(value, null);
+  const isFlatObject =
+    parsed &&
+    typeof parsed === 'object' &&
+    !Array.isArray(parsed) &&
+    Object.values(parsed).every((v) => v === null || ['string', 'number', 'boolean'].includes(typeof v));
+
+  if (!rawMode && isFlatObject && Object.keys(parsed).length > 0) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <label style={{ fontSize: 12, fontWeight: 600 }}>{label}</label>
+          <button
+            type="button"
+            onClick={() => setRawMode(true)}
+            style={{ background: 'none', border: 'none', fontSize: 11.5, color: 'var(--color-purple-500)', fontWeight: 600, cursor: 'pointer' }}
+          >
+            Edit Raw JSON
+          </button>
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: 10,
+            background: '#f8fafc',
+            padding: 12,
+            borderRadius: '10px',
+            border: '1px solid var(--color-border)',
+          }}
+        >
+          {Object.entries(parsed).map(([k, v]) => (
+            <div key={k}>
+              <label style={{ display: 'block', fontSize: 11.5, fontWeight: 600, color: 'var(--color-text-secondary)', marginBottom: 4 }}>
+                {formatFieldLabel(k)}
+              </label>
+              <input
+                className="input"
+                style={{ padding: '7px 10px', fontSize: 13 }}
+                value={v ?? ''}
+                onChange={(e) => {
+                  const nextVal = typeof v === 'number' && e.target.value !== '' && !Number.isNaN(Number(e.target.value))
+                    ? Number(e.target.value)
+                    : e.target.value;
+                  onChange(JSON.stringify({ ...parsed, [k]: nextVal }, null, 2));
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+        <label style={{ fontSize: 12, fontWeight: 600 }}>{label}</label>
+        {isFlatObject && (
+          <button
+            type="button"
+            onClick={() => setRawMode(false)}
+            style={{ background: 'none', border: 'none', fontSize: 11.5, color: 'var(--color-teal-700)', fontWeight: 600, cursor: 'pointer' }}
+          >
+            Use Simple Fields
+          </button>
+        )}
+      </div>
+      <textarea
+        className="input"
+        rows={4}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+
 export default function GameQuestionsPage({ token, searchQuery = '' }) {
   const [categories, setCategories] = useState([]);
   const [selectedCatId, setSelectedCatId] = useState('');
@@ -701,10 +788,12 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
                 </div>
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Config (JSON / Optional)</label>
-                <textarea className="input" rows={2} value={editQ.config} onChange={(e) => setEditQ({ ...editQ, config: e.target.value })} />
-              </div>
+              <StructuredJsonField
+                label="Config (Optional)"
+                value={editQ.config}
+                placeholder='Optional JSON config, e.g. {"time_limit": 30}'
+                onChange={(val) => setEditQ({ ...editQ, config: val })}
+              />
 
               <LanguageSelect
                 label="Translation Language"
@@ -758,28 +847,23 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
                 </div>
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-                  Localized Content ({LANGUAGES.find((l) => l.id === editLang)?.subLabel})
-                </label>
-                <textarea
-                  className="input"
-                  rows={2}
-                  value={editQ.translations[editLang]?.localized_content || ''}
-                  onChange={(e) =>
-                    setEditQ((prev) => ({
-                      ...prev,
-                      translations: {
-                        ...prev.translations,
-                        [editLang]: {
-                          ...(prev.translations[editLang] || { title: '', instruction: '', localized_content: '' }),
-                          localized_content: e.target.value,
-                        },
+              <StructuredJsonField
+                label={`Localized Content (${LANGUAGES.find((l) => l.id === editLang)?.subLabel})`}
+                value={editQ.translations[editLang]?.localized_content || ''}
+                placeholder='Optional JSON or text, e.g. {"object_label": "Token"}'
+                onChange={(val) =>
+                  setEditQ((prev) => ({
+                    ...prev,
+                    translations: {
+                      ...prev.translations,
+                      [editLang]: {
+                        ...(prev.translations[editLang] || { title: '', instruction: '', localized_content: '' }),
+                        localized_content: val,
                       },
-                    }))
-                  }
-                />
-              </div>
+                    },
+                  }))
+                }
+              />
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 600 }}>
@@ -839,3 +923,4 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
     </div>
   );
 }
+

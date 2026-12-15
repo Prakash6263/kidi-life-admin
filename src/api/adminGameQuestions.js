@@ -92,3 +92,4 @@ export async function replaceGameQuestionMedia(token, questionId, imageFile) {
   );
   return handleResponse(res);
 }
+
