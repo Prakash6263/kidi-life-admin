@@ -167,6 +167,7 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
   // Media Modal
   const [mediaQ, setMediaQ] = useState(null);
   const [mediaFile, setMediaFile] = useState(null);
+  const [mediaPreview, setMediaPreview] = useState('');
   const [mediaSaving, setMediaSaving] = useState(false);
 
   const flashStatus = (msg) => {
@@ -373,8 +374,10 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
     setError('');
     try {
       await replaceGameQuestionMedia(token, mediaQ.id, mediaFile);
+      if (mediaPreview) URL.revokeObjectURL(mediaPreview);
       setMediaQ(null);
       setMediaFile(null);
+      setMediaPreview('');
       await fetchQuestions();
       flashStatus('Game question media replaced.');
     } catch (err) {
@@ -718,8 +721,10 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
                             className="btn btn-outline"
                             style={{ padding: '6px 10px', fontSize: 12 }}
                             onClick={() => {
+                              if (mediaPreview) URL.revokeObjectURL(mediaPreview);
                               setMediaQ(q);
                               setMediaFile(null);
+                              setMediaPreview('');
                             }}
                           >
                             <ImageIcon size={13} /> Media
@@ -885,18 +890,62 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
       {/* Replace Media Modal */}
       {mediaQ && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(12, 28, 54, 0.45)', display: 'grid', placeItems: 'center', padding: 20, zIndex: 50 }}>
-          <div className="card" style={{ width: '100%', maxWidth: 440, padding: 24 }}>
+          <div className="card" style={{ width: '100%', maxWidth: 460, padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <h3 style={{ fontSize: 17, fontWeight: 700 }}>Replace Media — {mediaQ.question_key}</h3>
-              <button type="button" className="btn btn-outline" style={{ padding: 6 }} onClick={() => setMediaQ(null)}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                style={{ padding: 6 }}
+                onClick={() => {
+                  if (mediaPreview) URL.revokeObjectURL(mediaPreview);
+                  setMediaQ(null);
+                  setMediaFile(null);
+                  setMediaPreview('');
+                }}
+              >
                 <X size={16} />
               </button>
             </div>
-            {mediaQ.media_s3_key && (
-              <p style={{ fontSize: 12.5, color: 'var(--color-text-secondary)', marginBottom: 12 }}>
-                Current media key: <code>{mediaQ.media_s3_key}</code>
-              </p>
+
+            {(mediaPreview || mediaQ.media_url) ? (
+              <div
+                style={{
+                  marginBottom: 14,
+                  borderRadius: '12px',
+                  overflow: 'hidden',
+                  border: '1px solid var(--color-border)',
+                  background: '#f8fafc',
+                  display: 'grid',
+                  placeItems: 'center',
+                  padding: 10,
+                }}
+              >
+                <img
+                  src={mediaPreview || mediaQ.media_url}
+                  alt={mediaQ.question_key}
+                  style={{ maxHeight: 200, maxWidth: '100%', borderRadius: 8, objectFit: 'contain' }}
+                />
+              </div>
+            ) : (
+              <div
+                style={{
+                  marginBottom: 14,
+                  padding: '18px 14px',
+                  borderRadius: '12px',
+                  border: '1px dashed var(--color-border-strong)',
+                  background: '#f8fafc',
+                  textAlign: 'center',
+                  fontSize: 12.5,
+                  color: 'var(--color-text-secondary)',
+                }}
+              >
+                {mediaQ.media_s3_key
+                  ? 'Media is stored on server (preview URL not provided by API). Choose a new image below to preview & replace.'
+                  : 'No image uploaded yet.'}
+              </div>
             )}
+
             <form onSubmit={handleReplaceMedia} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
                 <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>
@@ -907,11 +956,27 @@ export default function GameQuestionsPage({ token, searchQuery = '' }) {
                   type="file"
                   accept="image/*"
                   required
-                  onChange={(e) => setMediaFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    if (mediaPreview) URL.revokeObjectURL(mediaPreview);
+                    setMediaFile(file);
+                    setMediaPreview(file ? URL.createObjectURL(file) : '');
+                  }}
                 />
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button type="button" className="btn btn-outline" onClick={() => setMediaQ(null)}>Cancel</button>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => {
+                    if (mediaPreview) URL.revokeObjectURL(mediaPreview);
+                    setMediaQ(null);
+                    setMediaFile(null);
+                    setMediaPreview('');
+                  }}
+                >
+                  Cancel
+                </button>
                 <button type="submit" className="btn btn-teal" disabled={mediaSaving}>
                   <Check size={15} /> {mediaSaving ? 'Uploading...' : 'Upload Image'}
                 </button>
