@@ -106,17 +106,19 @@ export default function UsersPage({ token, searchQuery = '' }) {
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: 12,
+            gap: 16,
+            padding: '18px 22px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <button
               type="button"
               className="btn btn-outline"
+              style={{ padding: '8px 12px', fontSize: 13 }}
               onClick={() => setSelectedUser(null)}
             >
               <ArrowLeft size={15} />
-              <span>Back to Parents &amp; Educators</span>
+              <span>Back</span>
             </button>
             <div>
               <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-navy-950)' }}>
@@ -132,7 +134,7 @@ export default function UsersPage({ token, searchQuery = '' }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <select
               className="input"
-              style={{ width: 180, padding: '7px 10px', fontSize: 13 }}
+              style={{ width: 175, padding: '8px 10px', fontSize: 13 }}
               value={childLang}
               onChange={(e) => {
                 const nextLang = e.target.value;
@@ -147,7 +149,20 @@ export default function UsersPage({ token, searchQuery = '' }) {
               ))}
             </select>
 
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600 }}>
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+                fontSize: 13,
+                fontWeight: 600,
+                padding: '7px 12px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--color-border)',
+                background: '#ffffff',
+                cursor: 'pointer',
+              }}
+            >
               <input
                 type="checkbox"
                 checked={includeLevels}
@@ -163,6 +178,7 @@ export default function UsersPage({ token, searchQuery = '' }) {
             <button
               type="button"
               className="btn btn-outline"
+              style={{ padding: '8px 12px', fontSize: 13 }}
               onClick={() => fetchUserChildren(selectedUser.id, childPage, childLang, includeLevels)}
               disabled={childLoading}
             >
